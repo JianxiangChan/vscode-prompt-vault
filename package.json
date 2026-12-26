@@ -1,0 +1,89 @@
+{
+  "name": "prompt-vault-vscode",
+  "displayName": "Prompt Vault — 本地提示词模板库",
+  "description": "A private, local-first prompt template library for VS Code: search, preview, insert at the caret, manage categories and favorites, and import/export validated JSON backups.",
+  "version": "0.1.0",
+  "publisher": "jianxiangchan",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other",
+    "Productivity"
+  ],
+  "keywords": [
+    "prompts",
+    "prompt library",
+    "prompt templates",
+    "ai",
+    "productivity"
+  ],
+  "activationEvents": [
+    "onView:promptVault.sidebar",
+    "onCommand:promptVault.openSidebar",
+    "onCommand:promptVault.quickInsert"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "promptVault",
+          "title": "Prompt Vault",
+          "icon": "media/prompt-vault.svg"
+        }
+      ]
+    },
+    "views": {
+      "promptVault": [
+        {
+          "type": "webview",
+          "id": "promptVault.sidebar",
+          "name": "提示词模板库",
+          "contextualTitle": "Prompt Vault"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "promptVault.openSidebar",
+        "title": "Prompt Vault: 打开模板库",
+        "category": "Prompt Vault"
+      },
+      {
+        "command": "promptVault.quickInsert",
+        "title": "Prompt Vault: 快速插入模板",
+        "category": "Prompt Vault"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "test:integration": "npm run build && node scripts/test-integration.cjs",
+    "package": "npm run typecheck && npm run test && vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/vscode": "~1.100.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^3.6.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true,
+      "description": "Prompt Vault only edits its own extension storage and inserts into the active editor on explicit user action."
+    },
+    "virtualWorkspaces": true
+  }
+}
