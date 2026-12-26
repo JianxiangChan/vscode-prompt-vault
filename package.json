@@ -5,6 +5,14 @@
   "version": "0.1.0",
   "publisher": "jianxiangchan",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JianxiangChan/vscode-prompt-vault.git"
+  },
+  "homepage": "https://github.com/JianxiangChan/vscode-prompt-vault#readme",
+  "bugs": {
+    "url": "https://github.com/JianxiangChan/vscode-prompt-vault/issues"
+  },
   "engines": {
     "vscode": "^1.100.0"
   },

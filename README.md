@@ -1,5 +1,7 @@
 # Prompt Vault for VS Code
 
+[![CI](https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml/badge.svg)](https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml)
+
 一个本地优先、隐私友好的提示词模板库，以 VS Code 侧边栏 Webview 呈现。它可以独立使用，不依赖 DeepSeek Harness。
 
 ## 功能
@@ -28,6 +30,8 @@ code --install-extension prompt-vault-vscode-0.1.0.vsix
 或在 VS Code 扩展面板右上角选择 **Install from VSIX…**。
 
 最低 VS Code 版本：`1.100.0`。已在本机 VS Code `1.151.1` 上开发与验证。
+
+GitHub Releases 提供同一版本的可下载 `.vsix`。源码、问题反馈与开发说明见 [GitHub 仓库](https://github.com/JianxiangChan/vscode-prompt-vault)。
 
 ## 使用
 
