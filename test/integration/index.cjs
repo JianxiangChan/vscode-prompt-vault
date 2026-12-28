@@ -29,6 +29,19 @@ exports.run = async function run() {
   assert.match(webview.html, /script-src 'nonce-/)
   assert.match(webview.html, /webview\.js/)
   assert.match(webview.html, /webview\.css/)
+  const expectedLocale = /^zh[-_](?:cn|hans|sg)(?:[-_]|$)/iu.test(vscode.env.language) ? 'zh-CN' : 'en'
+  if (process.env.PROMPT_VAULT_EXPECT_LOCALE) {
+    assert.equal(expectedLocale, process.env.PROMPT_VAULT_EXPECT_LOCALE, `VS Code display language should resolve to ${process.env.PROMPT_VAULT_EXPECT_LOCALE}`)
+  }
+  assert.match(webview.html, new RegExp(`<html lang="${expectedLocale}">`), 'webview language should follow vscode.env.language')
+  await assert.rejects(
+    api.provider.insertTemplate('__missing__'),
+    (error) => error.message === (expectedLocale === 'zh-CN'
+      ? '找不到该模板，可能已在其他窗口删除。'
+      : 'That template could not be found. It may have been deleted in another window.'),
+    'host errors should follow the VS Code display language',
+  )
+  record(`locale verified: ${vscode.env.language} -> ${expectedLocale}`)
   record('sidebar webview resolved with CSP and bundled assets')
 
   const library = await api.store.read()

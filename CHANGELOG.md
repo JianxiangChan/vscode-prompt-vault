@@ -1,5 +1,13 @@
 # Change Log
 
+## 0.2.0
+
+- Added automatic UI localization that follows VS Code's display language: Simplified Chinese (`zh-cn` / `zh-Hans`) shows Chinese, while English and unsupported languages fall back to English.
+- Localized manifest labels (display name, description, view, commands) through `package.nls.json` and `package.nls.zh-cn.json`, plus the complete sidebar UI, native Quick Pick, notifications, form validation, backup/store errors, and accessibility labels.
+- Built-in category names now have English display labels without changing their stored names or backup compatibility. Built-in prompt titles and bodies remain in their original Chinese.
+- Added locale detection, catalog parity, localized error, and manifest tests (18 total) and real English VS Code integration assertions for language propagation. Added authentic English-interface screenshots and an English-first project homepage with `README.zh-CN.md` preserved for Chinese readers.
+- Runtime data format and editing behavior are unchanged from 0.1.3.
+
 ## 0.1.3
 
 - Served README icons, hero artwork, and all three UI screenshots from the immutable jsDelivr mirror pinned to `v0.1.2`, after raw GitHub intermittently returned HTTP 503 for screenshot requests on the Marketplace listing.

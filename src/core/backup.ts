@@ -15,6 +15,30 @@ import {
   type Template,
 } from './types'
 import { LibraryValidationError, normalizeLibrary } from './validation'
+import type { AppLocale } from '../i18n'
+
+const BACKUP_COPY = {
+  'zh-CN': {
+    notObject: '备份必须是一个 JSON 对象。',
+    badFormat: '不是 Prompt Vault 备份：缺少正确的 format 标识。',
+    badVersion: '备份的 formatVersion 必须是正整数。',
+    unsupported: (version: string, supported: number) => `不支持的备份版本 ${version}；当前仅支持 formatVersion ${supported}。`,
+    badExportedAt: '备份的 exportedAt 不是有效的严格 ISO 时间戳。',
+    missingCategory: (label: string) => `模板「${label}」引用了备份中不存在的分类。`,
+    invalidContent: (detail: string) => `备份内容无效：${detail}`,
+    invalidMode: '导入模式必须是 merge 或 replace。',
+  },
+  en: {
+    notObject: 'The backup must be a JSON object.',
+    badFormat: 'This is not a Prompt Vault backup: the format identifier is missing or incorrect.',
+    badVersion: 'The backup formatVersion must be a positive integer.',
+    unsupported: (version: string, supported: number) => `Unsupported backup version ${version}. Only formatVersion ${supported} is supported.`,
+    badExportedAt: 'The backup exportedAt value is not a valid strict ISO timestamp.',
+    missingCategory: (label: string) => `Template “${label}” references a category that is not declared in the backup.`,
+    invalidContent: (detail: string) => `Invalid backup contents: ${detail}`,
+    invalidMode: 'Import mode must be merge or replace.',
+  },
+} as const
 
 export class ImportValidationError extends Error {
   code: string
@@ -44,22 +68,23 @@ export function createBackupDocument(library: LibrarySkeleton, now = new Date())
 }
 
 /** Validate a portable Prompt Vault backup. Format and version precede content checks. */
-export function validateBackupDocument(input: unknown): { library: LibrarySkeleton; metadata: ImportMetadata } {
+export function validateBackupDocument(input: unknown, locale: AppLocale = 'zh-CN'): { library: LibrarySkeleton; metadata: ImportMetadata } {
+  const copy = BACKUP_COPY[locale]
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
-    throw new ImportValidationError('import-invalid-format', '备份必须是一个 JSON 对象。')
+    throw new ImportValidationError('import-invalid-format', copy.notObject)
   }
   const doc = input as Record<string, unknown>
   if (doc.format !== BACKUP_FORMAT) {
-    throw new ImportValidationError('import-invalid-format', '不是 Prompt Vault 备份：缺少正确的 format 标识。')
+    throw new ImportValidationError('import-invalid-format', copy.badFormat)
   }
   const version = doc.formatVersion
   if (!Number.isInteger(version) || (version as number) < 1) {
-    throw new ImportValidationError('import-invalid-version', '备份的 formatVersion 必须是正整数。')
+    throw new ImportValidationError('import-invalid-version', copy.badVersion)
   }
   if (version !== BACKUP_FORMAT_VERSION) {
     throw new ImportValidationError(
       'import-unsupported-version',
-      `不支持的备份版本 ${String(version)}；当前仅支持 formatVersion ${BACKUP_FORMAT_VERSION}。`,
+      copy.unsupported(String(version), BACKUP_FORMAT_VERSION),
       422,
       { found: version, supported: BACKUP_FORMAT_VERSION },
     )
@@ -71,7 +96,7 @@ export function validateBackupDocument(input: unknown): { library: LibrarySkelet
     || Number.isNaN(Date.parse(exportedAt))
     || new Date(exportedAt).toISOString() !== exportedAt
   ) {
-    throw new ImportValidationError('import-invalid-format', '备份的 exportedAt 不是有效的严格 ISO 时间戳。')
+    throw new ImportValidationError('import-invalid-format', copy.badExportedAt)
   }
   if (Array.isArray(doc.categories) && Array.isArray(doc.templates)) {
     const declared = new Set(doc.categories
@@ -84,7 +109,7 @@ export function validateBackupDocument(input: unknown): { library: LibrarySkelet
       if (typeof template.categoryId !== 'string') continue
       if (template.categoryId !== GENERAL_CATEGORY_ID && !declared.has(template.categoryId)) {
         const label = typeof template.title === 'string' ? template.title : String(template.id)
-        throw new ImportValidationError('import-invalid-content', `模板「${label}」引用了备份中不存在的分类。`)
+        throw new ImportValidationError('import-invalid-content', copy.missingCategory(label))
       }
     }
   }
@@ -93,7 +118,7 @@ export function validateBackupDocument(input: unknown): { library: LibrarySkelet
     return { library, metadata: { format: BACKUP_FORMAT, formatVersion: version as number, exportedAt } }
   } catch (error) {
     if (error instanceof LibraryValidationError) {
-      throw new ImportValidationError('import-invalid-content', `备份内容无效：${error.message}`)
+      throw new ImportValidationError('import-invalid-content', copy.invalidContent(error.message))
     }
     throw error
   }
@@ -218,10 +243,10 @@ export function mergeImportedLibrary(current: LibrarySkeleton, imported: Library
   }
 }
 
-export function applyImportedLibrary(current: LibrarySkeleton, imported: LibrarySkeleton, mode: ImportMode): { library: Library; report: ImportReport } {
+export function applyImportedLibrary(current: LibrarySkeleton, imported: LibrarySkeleton, mode: ImportMode, locale: AppLocale = 'zh-CN'): { library: Library; report: ImportReport } {
   if (mode === 'merge') return mergeImportedLibrary(current, imported)
   if (mode !== 'replace') {
-    throw new ImportValidationError('import-invalid-mode', '导入模式必须是 merge 或 replace。', 400)
+    throw new ImportValidationError('import-invalid-mode', BACKUP_COPY[locale].invalidMode, 400)
   }
   const incoming = normalizeLibrary(imported)
   const templates = clone(incoming.templates)

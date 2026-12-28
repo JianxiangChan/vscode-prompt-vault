@@ -26,6 +26,8 @@ import type {
   WebviewRequest,
 } from './protocol'
 import { LibraryBusyError, LibraryConflictError, LibraryStore } from './store'
+import { localeFromLanguage, localizeCategoryName, type AppLocale } from './i18n'
+import { getHostCopy, type HostCopy } from './host-copy'
 
 const MAX_BACKUP_BYTES = 32 * 1024 * 1024
 
@@ -44,11 +46,17 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
   private view: vscode.WebviewView | undefined
   private readonly pendingImports = new Map<string, PendingImport>()
   private readonly output = vscode.window.createOutputChannel('Prompt Vault')
+  private readonly locale: AppLocale
+  private readonly copy: HostCopy
 
   constructor(
     private readonly context: vscode.ExtensionContext,
     private readonly store: LibraryStore,
-  ) {}
+    locale: AppLocale = localeFromLanguage(vscode.env.language),
+  ) {
+    this.locale = locale
+    this.copy = getHostCopy(locale)
+  }
 
   resolveWebviewView(view: vscode.WebviewView): void {
     this.view = view
@@ -83,7 +91,7 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
     ].join('; ')
     return [
       '<!doctype html>',
-      '<html lang="zh-CN">',
+      `<html lang="${this.locale}">`,
       '<head>',
       '  <meta charset="UTF-8">',
       '  <meta name="viewport" content="width=device-width, initial-scale=1.0">',
@@ -117,7 +125,7 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
           break
         case 'saveLibrary': {
           if (typeof request.payload !== 'object' || request.payload === null) {
-            throw new Error('保存请求缺少模板库数据。')
+            throw new Error(this.copy.invalidSavePayload)
           }
           try {
             const library = await this.store.save(request.payload.expectedRevision, request.payload.library)
@@ -148,7 +156,7 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
           break
         default: {
           const exhaustive: never = request
-          throw new Error(`不支持的请求：${JSON.stringify(exhaustive)}`)
+          throw new Error(this.copy.unsupportedRequest(JSON.stringify(exhaustive)))
         }
       }
       await webview.postMessage({ id: request.id, ok: true, data } satisfies HostResponse)
@@ -157,7 +165,7 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
       const message = error instanceof LibraryBusyError
         ? error.message
         : error instanceof LibraryValidationError
-          ? `模板内容不合法：${error.message}`
+          ? this.copy.invalidTemplateContent(error.message)
           : errorMessage(error)
       if (!(error instanceof LibraryValidationError) && !(error instanceof LibraryBusyError)) {
         this.output.appendLine(`[${new Date().toISOString()}] ${message}`)
@@ -171,18 +179,18 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
   }
 
   private async templateById(templateId: unknown): Promise<Template> {
-    if (typeof templateId !== 'string') throw new Error('模板 ID 无效。')
+    if (typeof templateId !== 'string') throw new Error(this.copy.invalidTemplateId)
     const library = await this.store.read()
     const template = library.templates.find((item) => item.id === templateId)
-    if (!template) throw new Error('找不到该模板，可能已在其他窗口删除。')
+    if (!template) throw new Error(this.copy.templateNotFound)
     return template
   }
 
   private async insertTemplate(templateId: string): Promise<InsertResponse> {
     const template = await this.templateById(templateId)
     const editor = vscode.window.activeTextEditor
-    if (!editor) throw new Error('请先打开一个文本文件并把光标放到要插入的位置。')
-    if (editor.document.isClosed) throw new Error('当前编辑器已关闭，请重新定位光标。')
+    if (!editor) throw new Error(this.copy.noActiveTextEditor)
+    if (editor.document.isClosed) throw new Error(this.copy.editorClosed)
     const selection = editor.selection
     const mode = selection.isEmpty ? 'inserted' : 'replaced'
     const startOffset = editor.document.offsetAt(selection.start)
@@ -190,7 +198,7 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
       if (selection.isEmpty) builder.insert(selection.active, template.content)
       else builder.replace(selection, template.content)
     }, { undoStopBefore: true, undoStopAfter: true })
-    if (!applied) throw new Error('编辑器拒绝了本次插入，文档可能是只读的。')
+    if (!applied) throw new Error(this.copy.editorRejected)
 
     const eolText = editor.document.eol === vscode.EndOfLine.CRLF
       ? template.content.replace(/\n/g, '\r\n')
@@ -217,10 +225,10 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
       ? vscode.Uri.joinPath(workspace, fileName)
       : vscode.Uri.file(join(homedir(), 'Documents', fileName))
     const target = await vscode.window.showSaveDialog({
-      title: '导出 Prompt Vault 备份',
-      saveLabel: '导出备份',
+      title: this.copy.exportDialogTitle,
+      saveLabel: this.copy.exportSaveLabel,
       defaultUri,
-      filters: { 'Prompt Vault JSON 备份': ['json'] },
+      filters: { [this.copy.backupFileFilter]: ['json'] },
     })
     if (!target) return { canceled: true }
     const targetPath = target.fsPath.toLowerCase().endsWith('.json') ? target.fsPath : `${target.fsPath}.json`
@@ -236,28 +244,28 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
 
   private async pickImport(): Promise<PickImportResponse> {
     const picked = await vscode.window.showOpenDialog({
-      title: '选择要校验的 Prompt Vault 备份',
-      openLabel: '校验并预览',
+      title: this.copy.importDialogTitle,
+      openLabel: this.copy.importOpenLabel,
       canSelectMany: false,
       canSelectFolders: false,
-      filters: { 'Prompt Vault JSON 备份': ['json'] },
+      filters: { [this.copy.backupFileFilter]: ['json'] },
     })
     if (!picked || picked.length === 0) return { canceled: true }
     const uri = picked[0]
     const info = await stat(uri.fsPath)
-    if (info.size > MAX_BACKUP_BYTES) throw new Error('备份文件超过 32 MiB，无法导入。')
+    if (info.size > MAX_BACKUP_BYTES) throw new Error(this.copy.backupTooLarge)
     const text = await readFile(uri.fsPath, 'utf8')
-    if (Buffer.byteLength(text, 'utf8') > MAX_BACKUP_BYTES) throw new Error('备份文件超过 32 MiB，无法导入。')
+    if (Buffer.byteLength(text, 'utf8') > MAX_BACKUP_BYTES) throw new Error(this.copy.backupTooLarge)
     let parsed: unknown
     try {
       parsed = JSON.parse(text.replace(/^\uFEFF/u, ''))
     } catch {
-      throw new Error('备份不是有效的 JSON；模板库没有被改动。')
+      throw new Error(this.copy.invalidBackupJson)
     }
-    const { library: imported, metadata } = validateBackupDocument(parsed)
+    const { library: imported, metadata } = validateBackupDocument(parsed, this.locale)
     const current = await this.store.read()
-    const merge = applyImportedLibrary(current, imported, 'merge').report
-    const replace = applyImportedLibrary(current, imported, 'replace').report
+    const merge = applyImportedLibrary(current, imported, 'merge', this.locale).report
+    const replace = applyImportedLibrary(current, imported, 'replace', this.locale).report
     const summary: ImportPreviewSummary = {
       ...metadata,
       baseRevision: current.revision,
@@ -284,14 +292,14 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
 
   private async confirmImport(token: unknown, mode: unknown): Promise<ConfirmImportResponse> {
     if (typeof token !== 'string' || (mode !== 'merge' && mode !== 'replace')) {
-      throw new Error('导入确认参数无效。')
+      throw new Error(this.copy.invalidImportConfirmation)
     }
     const pending = this.pendingImports.get(token)
-    if (!pending) throw new Error('导入预览已失效，请重新选择备份文件。')
+    if (!pending) throw new Error(this.copy.importPreviewExpired)
     this.pendingImports.delete(token)
     const current = await this.store.read()
     if (pending.baseRevision !== current.revision) return { status: 'stale', library: current }
-    const applied = applyImportedLibrary(current, pending.imported, mode as ImportMode)
+    const applied = applyImportedLibrary(current, pending.imported, mode as ImportMode, this.locale)
     try {
       const library = await this.store.save(current.revision, applied.library)
       return { status: 'imported', library, mode, report: applied.report }
@@ -305,33 +313,33 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
     try {
       const library = await this.store.read()
       if (library.templates.length === 0) {
-        void vscode.window.showInformationMessage('Prompt Vault：模板库还是空的，请添加模板。')
+        void vscode.window.showInformationMessage(this.copy.quickPickEmpty)
         return
       }
-      const categoryName = new Map(library.categories.map((category) => [category.id, category.name]))
+      const categoryName = new Map(library.categories.map((category) => [category.id, localizeCategoryName(category, this.locale)]))
       interface PromptPick extends vscode.QuickPickItem {
         templateId: string
       }
       const items: PromptPick[] = library.templates.map((template) => ({
         label: template.favorite ? `★ ${template.title}` : template.title,
-        description: `${categoryName.get(template.categoryId) || '未分类'} · ${template.tags.map((tag) => `#${tag}`).join(' ')}`.trim(),
+        description: `${categoryName.get(template.categoryId) || this.copy.uncategorized} · ${template.tags.map((tag) => `#${tag}`).join(' ')}`.trim(),
         detail: template.content.replace(/\s+/gu, ' ').slice(0, 240),
         templateId: template.id,
       }))
       const picked = await vscode.window.showQuickPick(items, {
-        title: 'Prompt Vault · 快速插入模板',
-        placeHolder: '搜索标题、分类、标签或正文摘要，回车插入当前编辑器',
+        title: this.copy.quickPickTitle,
+        placeHolder: this.copy.quickPickPlaceholder,
         matchOnDescription: true,
         matchOnDetail: true,
       })
       if (!picked) return
       const result = await this.insertTemplate(picked.templateId)
       void vscode.window.showInformationMessage(
-        result.mode === 'replaced' ? `已用「${result.title}」替换选区。` : `已插入「${result.title}」到编辑器。`,
+        result.mode === 'replaced' ? this.copy.quickPickReplaced(result.title) : this.copy.quickPickInserted(result.title),
       )
     } catch (error) {
       this.output.appendLine(`[${new Date().toISOString()}] ${errorMessage(error)}`)
-      void vscode.window.showErrorMessage(`Prompt Vault：${errorMessage(error)}`)
+      void vscode.window.showErrorMessage(this.copy.errorMessage(errorMessage(error)))
     }
   }
 
@@ -341,8 +349,9 @@ class PromptVaultViewProvider implements vscode.WebviewViewProvider {
 }
 
 export function activate(context: vscode.ExtensionContext): { store: LibraryStore; provider: PromptVaultViewProvider } {
-  const store = new LibraryStore(join(context.globalStorageUri.fsPath, 'library.json'))
-  const provider = new PromptVaultViewProvider(context, store)
+  const locale = localeFromLanguage(vscode.env.language)
+  const store = new LibraryStore(join(context.globalStorageUri.fsPath, 'library.json'), { locale })
+  const provider = new PromptVaultViewProvider(context, store, locale)
   context.subscriptions.push(
     provider,
     vscode.window.registerWebviewViewProvider('promptVault.sidebar', provider, {

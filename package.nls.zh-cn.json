@@ -1,0 +1,7 @@
+{
+  "displayName": "Prompt Vault — 本地提示词模板库",
+  "description": "本地优先的 VS Code 提示词模板库：搜索、预览、在光标处插入模板，管理分类与收藏，导入导出经过校验的 JSON 备份。",
+  "viewLibraryName": "提示词模板库",
+  "commandOpenSidebarTitle": "打开模板库",
+  "commandQuickInsertTitle": "快速插入模板"
+}

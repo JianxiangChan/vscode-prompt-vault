@@ -23,9 +23,13 @@ import type {
   SaveResponse,
   StateResponse,
 } from '../protocol'
+import { localizeCategoryName } from '../i18n'
+import { getWebviewCopy, getWebviewLocale } from './copy'
 
 const ALL = '__all__'
 const FAVORITES = '__favorites__'
+const locale = getWebviewLocale()
+const m = getWebviewCopy(locale)
 
 interface VsCodeApi {
   postMessage(message: unknown): void
@@ -82,7 +86,7 @@ function makeId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-function clean(message: unknown, fallback = '操作失败，请重试。'): string {
+function clean(message: unknown, fallback = m.genericError): string {
   return message instanceof Error && message.message ? message.message : fallback
 }
 
@@ -258,11 +262,11 @@ function App() {
       })
       setLibrary(result.library)
       if (result.status === 'conflict') {
-        notify('error', '模板库已在其他窗口更新，已载入最新版本；请检查后重试。')
+        notify('error', m.conflictReloadedNotice)
       }
       return result
     } catch (error) {
-      notify('error', clean(error, '保存失败，请重试。'))
+      notify('error', clean(error, m.saveFailed))
       return null
     } finally {
       busyRef.current = false
@@ -310,13 +314,13 @@ function App() {
     const title = form.title.trim()
     const description = form.description.trim()
     const tags = parseTags(form.tags)
-    if (!title) return setFormError('请填写模板标题。')
-    if (charLength(title) > MAX_TITLE) return setFormError(`标题最多 ${MAX_TITLE} 个字符。`)
-    if (charLength(description) > MAX_DESCRIPTION) return setFormError(`简短描述最多 ${MAX_DESCRIPTION} 个字符。`)
-    if (!form.content.trim()) return setFormError('请填写提示词正文。')
-    if (charLength(form.content) > MAX_CONTENT) return setFormError(`正文最多 ${MAX_CONTENT} 个字符。`)
-    if (tags.length > MAX_TAGS) return setFormError(`最多添加 ${MAX_TAGS} 个标签。`)
-    if (tags.some((tag) => charLength(tag) > MAX_TAG_LENGTH)) return setFormError(`每个标签最多 ${MAX_TAG_LENGTH} 个字符。`)
+    if (!title) return setFormError(m.titleRequired)
+    if (charLength(title) > MAX_TITLE) return setFormError(m.titleTooLong(MAX_TITLE))
+    if (charLength(description) > MAX_DESCRIPTION) return setFormError(m.descriptionTooLong(MAX_DESCRIPTION))
+    if (!form.content.trim()) return setFormError(m.contentRequired)
+    if (charLength(form.content) > MAX_CONTENT) return setFormError(m.contentTooLong(MAX_CONTENT))
+    if (tags.length > MAX_TAGS) return setFormError(m.tooManyTags(MAX_TAGS))
+    if (tags.some((tag) => charLength(tag) > MAX_TAG_LENGTH)) return setFormError(m.tagTooLong(MAX_TAG_LENGTH))
     const categoryId = categoryMap.has(form.categoryId) ? form.categoryId : GENERAL_CATEGORY_ID
     const fields = { title, description, categoryId, tags, content: form.content }
     let draft: Library
@@ -327,7 +331,7 @@ function App() {
     } else if (mode.kind === 'edit') {
       savedId = mode.templateId
       if (!library.templates.some((template) => template.id === savedId)) {
-        return setFormError('这条模板已在其他窗口被删除；请取消后重新创建。')
+        return setFormError(m.templateDeleted)
       }
       draft = {
         ...library,
@@ -337,7 +341,7 @@ function App() {
     const result = await saveLibrary(draft)
     if (!result) return
     if (result.status === 'conflict') {
-      return setFormError('模板库已在其他窗口更新，已载入最新版本。请确认内容后再次保存。')
+      return setFormError(m.formConflict)
     }
     setLibrary(result.library)
     setMode({ kind: 'browse' })
@@ -346,7 +350,7 @@ function App() {
     setQuery('')
     setActiveFilter(ALL)
     setSelectedId(savedId)
-    notify('success', mode.kind === 'create' ? `已创建模板「${title}」。` : `已保存模板「${title}」。`)
+    notify('success', mode.kind === 'create' ? m.created(title) : m.saved(title))
   }
 
   async function toggleFavorite(template: Template) {
@@ -357,13 +361,13 @@ function App() {
     }
     const result = await saveLibrary(draft)
     if (result?.status === 'saved') {
-      notify('success', template.favorite ? `已取消收藏「${template.title}」。` : `已收藏「${template.title}」。`)
+      notify('success', template.favorite ? m.unfavorited(template.title) : m.favorited(template.title))
     }
   }
 
   async function duplicateTemplate(template: Template) {
     if (!library || busyRef.current) return
-    const suffix = '（副本）'
+    const suffix = m.duplicateSuffix
     const chars = Array.from(template.title)
     const title = (chars.length + charLength(suffix) > MAX_TITLE
       ? chars.slice(0, Math.max(1, MAX_TITLE - charLength(suffix))).join('') + suffix
@@ -379,7 +383,7 @@ function App() {
       setActiveFilter((previous) => previous === ALL || previous === copy.categoryId ? previous : ALL)
       setSelectedId(id)
       setConfirmDelete(false)
-      notify('success', `已复制为「${title}」。`)
+      notify('success', m.duplicated(title))
     }
   }
 
@@ -390,7 +394,7 @@ function App() {
     if (result?.status === 'saved') {
       setSelectedId(null)
       setConfirmDelete(false)
-      notify('success', `已删除模板「${template.title}」。`)
+      notify('success', m.deleted(template.title))
     }
   }
 
@@ -400,9 +404,9 @@ function App() {
     setBusy(true)
     try {
       const result = await request<InsertResponse>('insertTemplate', { templateId: template.id })
-      notify('success', result.mode === 'replaced' ? `已用「${result.title}」替换当前选区。` : `已插入「${result.title}」到当前编辑器。`)
+      notify('success', result.mode === 'replaced' ? m.replaced(result.title) : m.inserted(result.title))
     } catch (error) {
-      notify('error', clean(error, '插入失败。'))
+      notify('error', clean(error, m.insertFailed))
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -415,9 +419,9 @@ function App() {
     setBusy(true)
     try {
       await request<{ title: string }>('copyTemplate', { templateId: template.id })
-      notify('success', `已复制「${template.title}」到剪贴板。`)
+      notify('success', m.copiedToClipboard(template.title))
     } catch (error) {
-      notify('error', clean(error, '复制失败。'))
+      notify('error', clean(error, m.copyFailed))
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -429,9 +433,9 @@ function App() {
     setExporting(true)
     try {
       const result = await request<ExportResponse>('exportBackup')
-      if (!result.canceled) notify('success', `已导出备份 ${result.fileName}（${result.templates} 条模板、${result.categories} 个分类）。`)
+      if (!result.canceled) notify('success', m.exported(result.fileName || '', result.templates || 0, result.categories || 0))
     } catch (error) {
-      notify('error', clean(error, '导出失败。'))
+      notify('error', clean(error, m.exportFailed))
     } finally {
       setExporting(false)
     }
@@ -444,13 +448,13 @@ function App() {
     try {
       const result = await request<PickImportResponse>('pickImport')
       if (result.canceled || !result.token || !result.summary) return
-      setImportUi({ fileName: result.fileName || '备份文件', token: result.token, summary: result.summary })
+      setImportUi({ fileName: result.fileName || m.backupFileFallback, token: result.token, summary: result.summary })
       setImportMode('merge')
       setImportError('')
       setMode({ kind: 'import' })
       setConfirmDelete(false)
     } catch (error) {
-      notify('error', clean(error, '无法读取备份。'))
+      notify('error', clean(error, m.backupReadFailed))
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -467,8 +471,8 @@ function App() {
       setLibrary(result.library)
       if (result.status !== 'imported' || !result.report) {
         notify('error', result.status === 'stale'
-          ? '预览已过时：模板库在预览后发生变化，请重新选择备份并预览。'
-          : '模板库已在其他窗口更新，导入已取消，请重新预览。')
+          ? m.stalePreview
+          : m.importConflict)
         setMode({ kind: 'browse' })
         setImportUi(null)
         return
@@ -480,10 +484,10 @@ function App() {
       setActiveFilter(ALL)
       setSelectedId(report.firstAddedId)
       notify('success', importMode === 'replace'
-        ? `已从备份恢复 ${report.templatesAdded} 条模板、${report.categoriesAdded} 个分类。`
-        : `已合并导入：新增 ${report.templatesAdded} 条模板、${report.categoriesAdded} 个分类；保留 ${report.templatesAlreadyPresent} 条已有模板。`)
+        ? m.restoredBackup(report.templatesAdded, report.categoriesAdded)
+        : m.mergedBackup(report.templatesAdded, report.categoriesAdded, report.templatesAlreadyPresent))
     } catch (error) {
-      setImportError(clean(error, '导入失败。'))
+      setImportError(clean(error, m.importFailed))
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -494,12 +498,12 @@ function App() {
     event.preventDefault()
     if (!library || busyRef.current) return
     const name = categoryDraft.trim()
-    if (!name) return setCategoryError('分类名称不能为空。')
-    if (charLength(name) > MAX_CATEGORY_NAME) return setCategoryError(`分类名称最多 ${MAX_CATEGORY_NAME} 个字符。`)
-    if (library.categories.length >= 50) return setCategoryError('分类数量已达上限（50 个）。')
+    if (!name) return setCategoryError(m.categoryRequired)
+    if (charLength(name) > MAX_CATEGORY_NAME) return setCategoryError(m.categoryTooLong(MAX_CATEGORY_NAME))
+    if (library.categories.length >= 50) return setCategoryError(m.categoryLimitReached(50))
     const folded = name.toLocaleLowerCase()
     if (library.categories.some((category) => category.name.toLocaleLowerCase() === folded)) {
-      return setCategoryError('已存在同名分类。')
+      return setCategoryError(m.categoryExists)
     }
     const id = makeId('custom')
     const result = await saveLibrary({ ...library, categories: [...library.categories, { id, name, builtin: false }] })
@@ -509,7 +513,7 @@ function App() {
       setCategoryError('')
       setActiveFilter(id)
       setSelectedId(null)
-      notify('success', `已添加分类「${name}」。`)
+      notify('success', m.categoryAdded(name))
     }
   }
 
@@ -518,12 +522,12 @@ function App() {
     const category = categoryMap.get(activeFilter)
     if (!category || category.builtin) return
     const count = library.templates.filter((template) => template.categoryId === category.id).length
-    if (count > 0) return notify('error', '只能删除空分类；请先移动该分类下的模板。')
+    if (count > 0) return notify('error', m.onlyEmptyCategory)
     const result = await saveLibrary({ ...library, categories: library.categories.filter((item) => item.id !== category.id) })
     if (result?.status === 'saved') {
       setActiveFilter(ALL)
       setSelectedId(null)
-      notify('success', `已删除空分类「${category.name}」。`)
+      notify('success', m.categoryRemoved(category.name))
     }
   }
 
@@ -535,19 +539,19 @@ function App() {
           <span className="pv-brand-mark"><Icon name="book" size={19}/></span>
           <span className="pv-brand-text">
             <strong>Prompt Vault</strong>
-            <small>本地 · 仅保存在此设备</small>
+            <small>{m.localOnlyNote}</small>
           </span>
         </div>
         {browsing && library && (
           <div className="pv-header-actions">
-            <button type="button" className="pv-icon-btn" onClick={() => void exportBackup()} disabled={busy || exporting} title="导出 JSON 备份" aria-label="导出 JSON 备份">
+            <button type="button" className="pv-icon-btn" onClick={() => void exportBackup()} disabled={busy || exporting} title={m.exportTooltip} aria-label={m.exportTooltip}>
               <Icon name="download" size={16}/>
             </button>
-            <button type="button" className="pv-icon-btn" onClick={() => void pickImport()} disabled={busy || exporting} title="导入 JSON 备份" aria-label="导入 JSON 备份">
+            <button type="button" className="pv-icon-btn" onClick={() => void pickImport()} disabled={busy || exporting} title={m.importTooltip} aria-label={m.importTooltip}>
               <Icon name="upload" size={16}/>
             </button>
             <button type="button" className="pv-btn pv-btn-primary pv-new-btn" onClick={beginCreate} disabled={busy}>
-              <Icon name="plus" size={14}/><span>新建</span>
+              <Icon name="plus" size={14}/><span>{m.newButton}</span>
             </button>
           </div>
         )}
@@ -557,7 +561,7 @@ function App() {
 
   function renderListPane() {
     return (
-      <section className="pv-list-pane" aria-label="模板列表">
+      <section className="pv-list-pane" aria-label={m.templateListAria}>
         <div className="pv-controls">
           <div className="pv-search">
             <Icon name="search" size={15}/>
@@ -566,23 +570,23 @@ function App() {
               type="search"
               value={query}
               onChange={(event) => { setQuery(event.target.value); setConfirmDelete(false) }}
-              placeholder="搜索标题、标签或正文…"
-              aria-label="搜索模板"
+              placeholder={m.searchPlaceholder}
+              aria-label={m.searchPlaceholder}
               spellCheck={false}
               autoComplete="off"
             />
-            {query && <button type="button" className="pv-search-clear" onClick={() => { setQuery(''); searchRef.current?.focus() }} aria-label="清除搜索"><Icon name="close" size={12}/></button>}
+            {query && <button type="button" className="pv-search-clear" onClick={() => { setQuery(''); searchRef.current?.focus() }} aria-label={m.clearSearch}><Icon name="close" size={12}/></button>}
           </div>
-          <div className="pv-filters" role="group" aria-label="分类筛选">
+          <div className="pv-filters" role="group" aria-label={m.filterGroupAria}>
             <button type="button" className={`pv-chip ${activeFilter === ALL ? 'is-active' : ''}`} aria-pressed={activeFilter === ALL} onClick={() => { setActiveFilter(ALL); setConfirmDelete(false) }}>
-              <span>全部</span><span className="pv-chip-count">{counts[ALL] || 0}</span>
+              <span>{m.allFilter}</span><span className="pv-chip-count">{counts[ALL] || 0}</span>
             </button>
             <button type="button" className={`pv-chip pv-chip-fav ${activeFilter === FAVORITES ? 'is-active' : ''}`} aria-pressed={activeFilter === FAVORITES} onClick={() => { setActiveFilter(FAVORITES); setConfirmDelete(false) }}>
-              <Icon name="star" size={12} filled={activeFilter === FAVORITES}/><span>收藏</span><span className="pv-chip-count">{counts[FAVORITES] || 0}</span>
+              <Icon name="star" size={12} filled={activeFilter === FAVORITES}/><span>{m.favoritesFilter}</span><span className="pv-chip-count">{counts[FAVORITES] || 0}</span>
             </button>
             {(library?.categories || []).map((category) => (
               <button key={category.id} type="button" className={`pv-chip ${activeFilter === category.id ? 'is-active' : ''}`} aria-pressed={activeFilter === category.id} onClick={() => { setActiveFilter(category.id); setConfirmDelete(false) }}>
-                <span>{category.name}</span><span className="pv-chip-count">{counts[category.id] || 0}</span>
+                <span>{localizeCategoryName(category, locale)}</span><span className="pv-chip-count">{counts[category.id] || 0}</span>
               </button>
             ))}
           </div>
@@ -592,24 +596,24 @@ function App() {
                 type="text"
                 value={categoryDraft}
                 onChange={(event) => { setCategoryDraft(event.target.value); setCategoryError('') }}
-                placeholder="新分类名称（最多 20 字符）"
-                aria-label="新分类名称"
+                placeholder={m.newCategoryPlaceholder}
+                aria-label={m.newCategory}
                 maxLength={MAX_CATEGORY_NAME}
                 autoFocus
                 disabled={busy}
               />
-              <button type="submit" className="pv-btn pv-btn-primary pv-btn-tiny" disabled={busy}>添加</button>
-              <button type="button" className="pv-btn pv-btn-secondary pv-btn-tiny" disabled={busy} onClick={() => { setAddingCategory(false); setCategoryDraft(''); setCategoryError('') }}>取消</button>
+              <button type="submit" className="pv-btn pv-btn-primary pv-btn-tiny" disabled={busy}>{m.add}</button>
+              <button type="button" className="pv-btn pv-btn-secondary pv-btn-tiny" disabled={busy} onClick={() => { setAddingCategory(false); setCategoryDraft(''); setCategoryError('') }}>{m.cancel}</button>
             </form>
           )}
           {categoryError && <p className="pv-inline-error" role="alert">{categoryError}</p>}
           <div className="pv-category-tools">
             <button type="button" className="pv-link-btn" onClick={() => { setAddingCategory((value) => !value); setCategoryDraft(''); setCategoryError('') }}>
-              <Icon name="folder" size={13}/> 新建分类
+              <Icon name="folder" size={13}/> {m.newCategory}
             </button>
             {activeFilter !== ALL && activeFilter !== FAVORITES && categoryMap.get(activeFilter)?.builtin === false && (
-              <button type="button" className="pv-link-btn pv-link-danger" onClick={() => void removeCategory()} disabled={busy || (counts[activeFilter] || 0) > 0} title={(counts[activeFilter] || 0) > 0 ? '该分类非空，只能删除空分类' : '删除这个空分类'}>
-                <Icon name="trash" size={12}/> 删除空分类
+              <button type="button" className="pv-link-btn pv-link-danger" onClick={() => void removeCategory()} disabled={busy || (counts[activeFilter] || 0) > 0} title={(counts[activeFilter] || 0) > 0 ? m.nonEmptyCategoryTooltip : m.deleteEmptyCategoryTooltip}>
+                <Icon name="trash" size={12}/> {m.deleteEmptyCategory}
               </button>
             )}
           </div>
@@ -619,20 +623,20 @@ function App() {
             const category = categoryMap.get(template.categoryId)
             return (
               <article key={template.id} className={`pv-card ${selectedId === template.id ? 'is-selected' : ''}`} role="listitem">
-                <button type="button" className="pv-card-main" onClick={() => { setSelectedId(template.id); setConfirmDelete(false) }} aria-label={`预览模板：${template.title}`}>
+                <button type="button" className="pv-card-main" onClick={() => { setSelectedId(template.id); setConfirmDelete(false) }} aria-label={m.previewTemplateAria(template.title)}>
                   <span className="pv-card-heading">
                     <span className="pv-card-title">{template.title}</span>
-                    {template.builtin && <span className="pv-mini-badge">内置</span>}
+                    {template.builtin && <span className="pv-mini-badge">{m.builtinBadge}</span>}
                   </span>
                   <span className="pv-card-desc">{template.description || template.content.replace(/\s+/gu, ' ').trim()}</span>
                   <span className="pv-card-meta">
-                    <span className="pv-card-category">{category?.name || '未分类'}</span>
+                    <span className="pv-card-category">{category ? localizeCategoryName(category, locale) : m.uncategorized}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{charLength(template.content)} 字符</span>
+                    <span>{m.charactersCount(charLength(template.content))}</span>
                     {template.tags.length > 0 && <span className="pv-card-tags">{template.tags.slice(0, 3).map((tag) => `#${tag}`).join(' ')}</span>}
                   </span>
                 </button>
-                <button type="button" className={`pv-star-btn ${template.favorite ? 'is-active' : ''}`} onClick={() => void toggleFavorite(template)} disabled={busy} aria-label={template.favorite ? `取消收藏：${template.title}` : `收藏：${template.title}`} aria-pressed={template.favorite} title={template.favorite ? '取消收藏' : '收藏'}>
+                <button type="button" className={`pv-star-btn ${template.favorite ? 'is-active' : ''}`} onClick={() => void toggleFavorite(template)} disabled={busy} aria-label={template.favorite ? m.removeFavoriteFor(template.title) : m.addFavoriteFor(template.title)} aria-pressed={template.favorite} title={template.favorite ? m.unfavoriteTemplateAria : m.favoriteTemplateAria}>
                   <Icon name="star" size={17} filled={template.favorite}/>
                 </button>
               </article>
@@ -642,21 +646,21 @@ function App() {
         {visible.length === 0 && (
           <div className="pv-empty pv-empty-list">
             <span className="pv-empty-icon"><Icon name={normalizedQuery ? 'search' : 'book'} size={25}/></span>
-            <strong>{normalizedQuery ? '没有找到匹配的模板' : activeFilter === FAVORITES ? '还没有收藏' : '这个分类还没有模板'}</strong>
-            <p>{normalizedQuery ? '换个关键词，或切换分类看看。' : activeFilter === FAVORITES ? '点击模板右侧的星标，把常用提示词放在这里。' : '新建一条模板，或把模板加入这个分类。'}</p>
+            <strong>{normalizedQuery ? m.emptySearchTitle : activeFilter === FAVORITES ? m.emptyFavoritesTitle : m.emptyCategoryTitle}</strong>
+            <p>{normalizedQuery ? m.emptySearchBody : activeFilter === FAVORITES ? m.emptyFavoritesBody : m.emptyCategoryBody}</p>
             {normalizedQuery ? (
-              <button type="button" className="pv-btn pv-btn-secondary pv-btn-small" onClick={() => { setQuery(''); searchRef.current?.focus() }}>清除搜索</button>
+              <button type="button" className="pv-btn pv-btn-secondary pv-btn-small" onClick={() => { setQuery(''); searchRef.current?.focus() }}>{m.clearSearch}</button>
             ) : activeFilter !== ALL && activeFilter !== FAVORITES && library?.templates.length ? (
-              <button type="button" className="pv-btn pv-btn-primary pv-btn-small" onClick={beginCreate}><Icon name="plus" size={13}/> 新建到此分类</button>
+              <button type="button" className="pv-btn pv-btn-primary pv-btn-small" onClick={beginCreate}><Icon name="plus" size={13}/> {m.createInThisCategory}</button>
             ) : (
-              <button type="button" className="pv-btn pv-btn-primary pv-btn-small" onClick={beginCreate}><Icon name="plus" size={13}/> 新建第一条模板</button>
+              <button type="button" className="pv-btn pv-btn-primary pv-btn-small" onClick={beginCreate}><Icon name="plus" size={13}/> {m.createFirstTemplate}</button>
             )}
           </div>
         )}
         <footer className="pv-list-footer">
-          <span>{library?.templates.length || 0} 条模板</span>
+          <span>{m.templateCount(library?.templates.length || 0)}</span>
           <span className="pv-footer-dot">·</span>
-          <span>当前显示 {visible.length} 条</span>
+          <span>{m.showingCount(visible.length)}</span>
         </footer>
       </section>
     )
@@ -665,25 +669,25 @@ function App() {
   function renderDetailPane() {
     if (!selected) {
       return (
-        <section className="pv-detail-pane pv-detail-empty" aria-label="模板预览">
+        <section className="pv-detail-pane pv-detail-empty" aria-label={m.fullPromptLabel}>
           <span className="pv-empty-icon"><Icon name="page" size={28}/></span>
-          <strong>选择一条模板查看完整内容</strong>
-          <p>在这里预览正文，然后一键插入到当前编辑器。</p>
+          <strong>{m.detailEmptyTitle}</strong>
+          <p>{m.detailEmptyBody}</p>
         </section>
       )
     }
     const template = selected
     const category = categoryMap.get(template.categoryId)
     return (
-      <section className="pv-detail-pane" aria-label="模板预览">
+      <section className="pv-detail-pane" aria-label={m.fullPromptLabel}>
         <div className="pv-detail-scroll">
-          <button type="button" className="pv-back-btn" onClick={() => { setSelectedId(null); setConfirmDelete(false) }}><Icon name="back" size={15}/> 返回列表</button>
+          <button type="button" className="pv-back-btn" onClick={() => { setSelectedId(null); setConfirmDelete(false) }}><Icon name="back" size={15}/> {m.backToList}</button>
           <div className="pv-detail-top">
             <div className="pv-badges">
-              <span className="pv-badge pv-badge-category">{category?.name || '未分类'}</span>
-              <span className="pv-badge">{template.builtin ? '内置模板' : '自定义模板'}</span>
+              <span className="pv-badge pv-badge-category">{category ? localizeCategoryName(category, locale) : m.uncategorized}</span>
+              <span className="pv-badge">{template.builtin ? m.builtinTemplateBadge : m.customTemplateBadge}</span>
             </div>
-            <button type="button" className={`pv-icon-btn pv-detail-star ${template.favorite ? 'is-active' : ''}`} onClick={() => void toggleFavorite(template)} disabled={busy} aria-label={template.favorite ? '取消收藏' : '收藏模板'} aria-pressed={template.favorite} title={template.favorite ? '取消收藏' : '收藏'}>
+            <button type="button" className={`pv-icon-btn pv-detail-star ${template.favorite ? 'is-active' : ''}`} onClick={() => void toggleFavorite(template)} disabled={busy} aria-label={template.favorite ? m.unfavoriteTemplateAria : m.favoriteTemplateAria} aria-pressed={template.favorite} title={template.favorite ? m.unfavoriteTemplateAria : m.favoriteTemplateAria}>
               <Icon name="star" size={19} filled={template.favorite}/>
             </button>
           </div>
@@ -691,33 +695,33 @@ function App() {
           {template.description && <p className="pv-detail-desc">{template.description}</p>}
           <div className="pv-detail-meta">
             {template.tags.map((tag) => <span key={tag} className="pv-tag">#{tag}</span>)}
-            <span className="pv-detail-chars">{charLength(template.content)} 字符</span>
+            <span className="pv-detail-chars">{m.charactersCount(charLength(template.content))}</span>
           </div>
-          <div className="pv-content-heading">完整提示词</div>
-          <div className="pv-content-box" tabIndex={0} aria-label="完整提示词正文">{template.content}</div>
+          <div className="pv-content-heading">{m.fullPromptLabel}</div>
+          <div className="pv-content-box" tabIndex={0} aria-label={m.fullPromptLabel}>{template.content}</div>
         </div>
         <div className="pv-detail-footer">
           <div className="pv-primary-actions">
             <button type="button" className="pv-btn pv-btn-primary pv-insert-btn" disabled={busy} onClick={() => void insertTemplate(template)}>
-              <Icon name="sparkle" size={16}/> 插入到编辑器
+              <Icon name="sparkle" size={16}/> {m.insertIntoEditor}
             </button>
-            <button type="button" className="pv-btn pv-btn-secondary" disabled={busy} onClick={() => void copyTemplate(template)} title="复制正文到剪贴板">
-              <Icon name="copy" size={14}/> 复制
+            <button type="button" className="pv-btn pv-btn-secondary" disabled={busy} onClick={() => void copyTemplate(template)} title={m.copyToClipboardTitle}>
+              <Icon name="copy" size={14}/> {m.copy}
             </button>
           </div>
           <div className="pv-secondary-actions">
-            <button type="button" className="pv-btn pv-btn-ghost" disabled={busy} onClick={() => beginEdit(template)}><Icon name="edit" size={14}/> 编辑</button>
-            <button type="button" className="pv-btn pv-btn-ghost" disabled={busy} onClick={() => void duplicateTemplate(template)}><Icon name="copy" size={14}/> 复制为新模板</button>
+            <button type="button" className="pv-btn pv-btn-ghost" disabled={busy} onClick={() => beginEdit(template)}><Icon name="edit" size={14}/> {m.edit}</button>
+            <button type="button" className="pv-btn pv-btn-ghost" disabled={busy} onClick={() => void duplicateTemplate(template)}><Icon name="copy" size={14}/> {m.duplicateAsNew}</button>
             {!confirmDelete ? (
-              <button type="button" className="pv-btn pv-btn-ghost pv-danger-text" disabled={busy} onClick={() => setConfirmDelete(true)}><Icon name="trash" size={14}/> 删除</button>
+              <button type="button" className="pv-btn pv-btn-ghost pv-danger-text" disabled={busy} onClick={() => setConfirmDelete(true)}><Icon name="trash" size={14}/> {m.delete}</button>
             ) : (
-              <span className="pv-delete-confirm" role="group" aria-label="确认删除模板">
-                <button type="button" className="pv-btn pv-btn-danger pv-btn-small" disabled={busy} onClick={() => void deleteTemplate(template)}>确认删除</button>
-                <button type="button" className="pv-btn pv-btn-ghost pv-btn-small" disabled={busy} onClick={() => setConfirmDelete(false)}>取消</button>
+              <span className="pv-delete-confirm" role="group" aria-label={m.confirmDeleteAria}>
+                <button type="button" className="pv-btn pv-btn-danger pv-btn-small" disabled={busy} onClick={() => void deleteTemplate(template)}>{m.confirmDelete}</button>
+                <button type="button" className="pv-btn pv-btn-ghost pv-btn-small" disabled={busy} onClick={() => setConfirmDelete(false)}>{m.cancel}</button>
               </span>
             )}
           </div>
-          <p className="pv-insert-hint">插入到当前光标或替换选区；保留原始格式，不自动保存或发送。</p>
+          <p className="pv-insert-hint">{m.insertHint}</p>
         </div>
       </section>
     )
@@ -734,47 +738,47 @@ function App() {
     return (
       <form className="pv-editor" onSubmit={(event) => void handleSave(event)} noValidate>
         <div className="pv-editor-header">
-          <button type="button" className="pv-back-btn" onClick={cancelForm} disabled={busy}><Icon name="back" size={15}/> 取消并返回</button>
-          <h2>{isCreate ? '新建模板' : '编辑模板'}</h2>
-          <p>{isCreate ? '写一条可复用的提示词，之后在任意项目里一键插入。' : form.title ? `正在编辑「${form.title}」` : '正在编辑模板'}</p>
+          <button type="button" className="pv-back-btn" onClick={cancelForm} disabled={busy}><Icon name="back" size={15}/> {m.cancelAndBack}</button>
+          <h2>{isCreate ? m.newTemplateHeading : m.editTemplateHeading}</h2>
+          <p>{isCreate ? m.newTemplateIntro : form.title ? m.editingNamed(form.title) : m.editingTemplate}</p>
         </div>
         <div className="pv-editor-scroll">
           <label className="pv-field">
-            <span className="pv-field-label">标题 <em>必填</em></span>
-            <input ref={titleRef} type="text" value={form.title} onChange={(event) => update('title', event.target.value)} maxLength={MAX_TITLE} placeholder="例如：代码审查、需求拆解、周报润色" required disabled={busy} autoComplete="off"/>
+            <span className="pv-field-label">{m.fieldTitle} <em>{m.required}</em></span>
+            <input ref={titleRef} type="text" value={form.title} onChange={(event) => update('title', event.target.value)} maxLength={MAX_TITLE} placeholder={m.titlePlaceholder} required disabled={busy} autoComplete="off"/>
             <span className="pv-counter">{charLength(form.title)} / {MAX_TITLE}</span>
           </label>
           <label className="pv-field">
-            <span className="pv-field-label">简短描述 <em>选填</em></span>
-            <textarea value={form.description} onChange={(event) => update('description', event.target.value)} maxLength={MAX_DESCRIPTION} placeholder="这条模板适合什么场景？显示在列表卡片上。" rows={2} disabled={busy}/>
+            <span className="pv-field-label">{m.fieldShortDescription} <em>{m.optional}</em></span>
+            <textarea value={form.description} onChange={(event) => update('description', event.target.value)} maxLength={MAX_DESCRIPTION} placeholder={m.descriptionPlaceholder} rows={2} disabled={busy}/>
             <span className="pv-counter">{charLength(form.description)} / {MAX_DESCRIPTION}</span>
           </label>
           <div className="pv-field-grid">
             <label className="pv-field">
-              <span className="pv-field-label">分类</span>
+              <span className="pv-field-label">{m.fieldCategory}</span>
               <select value={form.categoryId} onChange={(event) => update('categoryId', event.target.value)} disabled={busy}>
-                {library.categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                {library.categories.map((category) => <option key={category.id} value={category.id}>{localizeCategoryName(category, locale)}</option>)}
               </select>
             </label>
             <label className="pv-field">
-              <span className="pv-field-label">标签 <em>选填，用逗号分隔</em></span>
-              <input type="text" value={form.tags} onChange={(event) => update('tags', event.target.value)} placeholder="例如：代码审查, 质量" disabled={busy} autoComplete="off"/>
-              <span className="pv-counter">{parseTags(form.tags).length} / {MAX_TAGS} 个标签</span>
+              <span className="pv-field-label">{m.fieldTags} <em>{m.tagsHelp}</em></span>
+              <input type="text" value={form.tags} onChange={(event) => update('tags', event.target.value)} placeholder={m.tagsPlaceholder} disabled={busy} autoComplete="off"/>
+              <span className="pv-counter">{m.tagsCounter(parseTags(form.tags).length, MAX_TAGS)}</span>
             </label>
           </div>
           <label className="pv-field">
-            <span className="pv-field-label">提示词正文 <em>必填</em></span>
-            <textarea className="pv-content-input" value={form.content} onChange={(event) => update('content', event.target.value)} maxLength={MAX_CONTENT} placeholder="写下完整的提示词内容，可以留空行分段…" rows={14} required disabled={busy} spellCheck={false}/>
+            <span className="pv-field-label">{m.fieldPromptContent} <em>{m.required}</em></span>
+            <textarea className="pv-content-input" value={form.content} onChange={(event) => update('content', event.target.value)} maxLength={MAX_CONTENT} placeholder={m.contentPlaceholder} rows={14} required disabled={busy} spellCheck={false}/>
             <span className="pv-counter">{charLength(form.content)} / {MAX_CONTENT}</span>
           </label>
           {!isCreate && mode.kind === 'edit' && library.templates.find((template) => template.id === mode.templateId)?.builtin && (
-            <p className="pv-note">这是内置模板。修改会保存在本机，不会改扩展安装包或其他设备上的版本。</p>
+            <p className="pv-note">{m.builtinEditNote}</p>
           )}
           {formError && <div className="pv-error-banner" role="alert"><Icon name="warning" size={15}/><span>{formError}</span></div>}
         </div>
         <div className="pv-editor-footer">
-          <button type="button" className="pv-btn pv-btn-secondary" onClick={cancelForm} disabled={busy}>取消</button>
-          <button type="submit" className="pv-btn pv-btn-primary" disabled={busy}>{busy ? '正在保存…' : isCreate ? '创建模板' : '保存修改'}</button>
+          <button type="button" className="pv-btn pv-btn-secondary" onClick={cancelForm} disabled={busy}>{m.cancel}</button>
+          <button type="submit" className="pv-btn pv-btn-primary" disabled={busy}>{busy ? m.saving : isCreate ? m.createTemplate : m.saveChanges}</button>
         </div>
       </form>
     )
@@ -785,65 +789,67 @@ function App() {
     const { summary } = importUi
     const report = importMode === 'merge' ? summary.merge : summary.replace
     const collisions = summary.merge.categoriesConflictSkipped
+    const exportedAtText = new Date(summary.exportedAt).toLocaleString(locale)
+    const names = (values: string[]) => values.join(m.listSeparator)
     return (
       <div className="pv-import">
         <div className="pv-editor-header">
-          <button type="button" className="pv-back-btn" onClick={() => { if (!busy) { setMode({ kind: 'browse' }); setImportUi(null) } }} disabled={busy}><Icon name="back" size={15}/> 取消导入</button>
-          <h2>导入 JSON 备份</h2>
-          <p>先校验、预览，只有点击确认后才会写入本机模板库。</p>
+          <button type="button" className="pv-back-btn" onClick={() => { if (!busy) { setMode({ kind: 'browse' }); setImportUi(null) } }} disabled={busy}><Icon name="back" size={15}/> {m.cancelImport}</button>
+          <h2>{m.importHeading}</h2>
+          <p>{m.importIntro}</p>
         </div>
         <div className="pv-import-scroll">
           <div className="pv-file-card">
             <span className="pv-file-icon"><Icon name="page" size={20}/></span>
-            <span><strong>{importUi.fileName}</strong><small>格式 {summary.format} · v{summary.formatVersion} · 导出于 {new Date(summary.exportedAt).toLocaleString('zh-CN')}</small></span>
-            <span className="pv-verified"><Icon name="check" size={13}/> 校验通过</span>
+            <span><strong>{importUi.fileName}</strong><small>{m.formatLine(summary.format, summary.formatVersion, exportedAtText)}</small></span>
+            <span className="pv-verified"><Icon name="check" size={13}/> {m.verified}</span>
           </div>
           <div className="pv-stat-row">
-            <div><strong>{summary.source.templates}</strong><span>备份模板</span></div>
-            <div><strong>{summary.source.customTemplates}</strong><span>备份自定义模板</span></div>
-            <div><strong>{summary.source.categories}</strong><span>备份分类</span></div>
-            <div><strong>{summary.source.favoriteTemplates}</strong><span>备份收藏</span></div>
+            <div><strong>{summary.source.templates}</strong><span>{m.backupTemplates}</span></div>
+            <div><strong>{summary.source.customTemplates}</strong><span>{m.backupCustomTemplates}</span></div>
+            <div><strong>{summary.source.categories}</strong><span>{m.backupCategories}</span></div>
+            <div><strong>{summary.source.favoriteTemplates}</strong><span>{m.backupFavorites}</span></div>
           </div>
-          <div className="pv-import-options" role="radiogroup" aria-label="导入方式">
+          <div className="pv-import-options" role="radiogroup" aria-label={m.importModeAria}>
             <label className={`pv-import-option ${importMode === 'merge' ? 'is-selected' : ''}`}>
               <input type="radio" name="importMode" checked={importMode === 'merge'} onChange={() => { setImportMode('merge'); setImportError('') }} disabled={busy}/>
-              <span><strong>合并导入 <small>推荐</small></strong><em>保留当前模板和分类，只新增本地没有的 ID；不会覆盖本地已修改的模板。</em></span>
+              <span><strong>{m.mergeImport} <small>{m.recommended}</small></strong><em>{m.mergeDescription}</em></span>
             </label>
             <label className={`pv-import-option ${importMode === 'replace' ? 'is-selected' : ''}`}>
               <input type="radio" name="importMode" checked={importMode === 'replace'} onChange={() => { setImportMode('replace'); setImportError('') }} disabled={busy}/>
-              <span><strong>替换模板库</strong><em>用备份内容整体覆盖当前库。适合迁移或恢复，操作前建议先导出备份。</em></span>
+              <span><strong>{m.replaceLibrary}</strong><em>{m.replaceDescription}</em></span>
             </label>
           </div>
           <div className={`pv-report ${importMode === 'replace' ? 'pv-report-replace' : ''}`}>
-            <h3>{importMode === 'merge' ? '合并预览' : '替换预览'}</h3>
+            <h3>{importMode === 'merge' ? m.mergePreviewHeading : m.replacePreviewHeading}</h3>
             {importMode === 'merge' ? (
               <>
-                <p>将 <strong>新增 {report.templatesAdded} 条模板</strong>，已存在并保留 <strong>{report.templatesAlreadyPresent} 条</strong>{report.templatesLimitSkipped > 0 ? `，达到上限跳过 ${report.templatesLimitSkipped} 条` : ''}。</p>
-                <p>分类：新增 {report.categoriesAdded} 个，已存在 {report.categoriesAlreadyPresent} 个{report.categoriesConflictSkipped > 0 ? `，因 ID 冲突或容量跳过 ${report.categoriesConflictSkipped} 个` : ''}。</p>
+                <p>{m.mergeCounts(report.templatesAdded, report.templatesAlreadyPresent, report.templatesLimitSkipped)}</p>
+                <p>{m.mergeCategoryCounts(report.categoriesAdded, report.categoriesAlreadyPresent, report.categoriesConflictSkipped)}</p>
               </>
             ) : (
               <>
-                <p className="pv-warning-line"><Icon name="warning" size={14}/> 将用备份整体替换当前模板库，不可自动撤销。</p>
-                <p>将写入 <strong>{report.totalTemplates} 条模板、{report.totalCategories} 个分类</strong>；当前库的 {summary.current.templates} 条模板、{summary.current.categories} 个分类将被覆盖。</p>
+                <p className="pv-warning-line"><Icon name="warning" size={14}/> {m.replaceWarning}</p>
+                <p>{m.replaceCounts(report.totalTemplates, report.totalCategories, summary.current.templates, summary.current.categories)}</p>
               </>
             )}
-            {report.addedCategoryNames.length > 0 && <p><span className="pv-report-label">将新增分类：</span>{report.addedCategoryNames.join('、')}</p>}
+            {report.addedCategoryNames.length > 0 && <p><span className="pv-report-label">{m.newCategoriesLabel}</span>{names(report.addedCategoryNames)}</p>}
             {report.addedTemplateTitles.length > 0 && (
-              <div className="pv-report-list"><span className="pv-report-label">{importMode === 'merge' ? `将新增的模板（${report.addedTemplateTitles.length}）` : `将写入的模板（${report.addedTemplateTitles.length}）`}</span><ul>{report.addedTemplateTitles.map((title, index) => <li key={`${title}-${index}`}>{title}</li>)}</ul></div>
+              <div className="pv-report-list"><span className="pv-report-label">{importMode === 'merge' ? m.templatesToAddLabel(report.addedTemplateTitles.length) : m.templatesToWriteLabel(report.addedTemplateTitles.length)}</span><ul>{report.addedTemplateTitles.map((title, index) => <li key={`${title}-${index}`}>{title}</li>)}</ul></div>
             )}
-            {report.templatesLimitSkipped > 0 && <p><span className="pv-report-label">因达到 500 条上限而跳过：</span>{report.limitSkippedTemplateTitles.join('、')}</p>}
+            {report.templatesLimitSkipped > 0 && <p><span className="pv-report-label">{m.limitSkippedLabel}</span>{names(report.limitSkippedTemplateTitles)}</p>}
             {report.categoryRemaps.length > 0 && (
               <div className="pv-report-warn">
-                <span className="pv-report-label">分类映射提示{collisions > 0 ? `（${collisions} 个冲突已安全映射）` : ''}</span>
-                <ul>{report.categoryRemaps.map((remap) => <li key={remap.sourceId}>备份分类「{remap.name}」→ 使用现有分类「{remap.targetName}」{remap.templates.length ? `；受影响新增模板：${remap.templates.join('、')}` : ''}</li>)}</ul>
+                <span className="pv-report-label">{m.mappingNotes(collisions)}</span>
+                <ul>{report.categoryRemaps.map((remap) => <li key={remap.sourceId}>{m.mappingLine(remap.name, localizeCategoryName({ id: remap.targetId, name: remap.targetName, builtin: library?.categories.find((category) => category.id === remap.targetId)?.builtin ?? false }, locale), remap.templates.length ? names(remap.templates) : '')}</li>)}</ul>
               </div>
             )}
           </div>
           {importError && <div className="pv-error-banner" role="alert"><Icon name="warning" size={15}/><span>{importError}</span></div>}
         </div>
         <div className="pv-editor-footer">
-          <button type="button" className="pv-btn pv-btn-secondary" onClick={() => { setMode({ kind: 'browse' }); setImportUi(null) }} disabled={busy}>取消</button>
-          <button type="button" className={`pv-btn ${importMode === 'replace' ? 'pv-btn-danger' : 'pv-btn-primary'}`} onClick={() => void confirmImport()} disabled={busy}>{busy ? '正在导入…' : importMode === 'merge' ? `确认合并（新增 ${summary.merge.templatesAdded} 条）` : `确认替换为 ${summary.replace.totalTemplates} 条`}</button>
+          <button type="button" className="pv-btn pv-btn-secondary" onClick={() => { setMode({ kind: 'browse' }); setImportUi(null) }} disabled={busy}>{m.cancel}</button>
+          <button type="button" className={`pv-btn ${importMode === 'replace' ? 'pv-btn-danger' : 'pv-btn-primary'}`} onClick={() => void confirmImport()} disabled={busy}>{busy ? m.importing : importMode === 'merge' ? m.confirmMerge(summary.merge.templatesAdded) : m.confirmReplace(summary.replace.totalTemplates)}</button>
         </div>
       </div>
     )
@@ -856,16 +862,16 @@ function App() {
         <div className={`pv-toast pv-toast-${toast.kind}`} role={toast.kind === 'error' ? 'alert' : 'status'} aria-live="polite">
           <Icon name={toast.kind === 'success' ? 'check' : toast.kind === 'error' ? 'warning' : 'sparkle'} size={15}/>
           <span>{toast.text}</span>
-          <button type="button" onClick={() => setToast(null)} aria-label="关闭提示"><Icon name="close" size={12}/></button>
+          <button type="button" onClick={() => setToast(null)} aria-label={m.closeToast}><Icon name="close" size={12}/></button>
         </div>
       )}
-      {!library && !loadError && <div className="pv-loading"><span className="pv-spinner"/><p>正在读取本地模板库…</p></div>}
+      {!library && !loadError && <div className="pv-loading"><span className="pv-spinner"/><p>{m.loadingLibrary}</p></div>}
       {loadError && (
         <div className="pv-empty pv-load-error">
           <span className="pv-empty-icon"><Icon name="warning" size={25}/></span>
-          <strong>无法读取模板库</strong><p>{loadError}</p>
-          <button type="button" className="pv-btn pv-btn-primary pv-btn-small" onClick={() => window.location.reload()}>重新加载</button>
-          <small>原文件不会被覆盖。可在扩展日志「Prompt Vault」中查看详情。</small>
+          <strong>{m.loadFailedTitle}</strong><p>{loadError}</p>
+          <button type="button" className="pv-btn pv-btn-primary pv-btn-small" onClick={() => window.location.reload()}>{m.reload}</button>
+          <small>{m.loadFailedNote}</small>
         </div>
       )}
       {library && mode.kind === 'browse' && renderBrowse()}

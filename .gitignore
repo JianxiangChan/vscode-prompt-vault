@@ -4,3 +4,4 @@ dist/
 *.log
 integration-result.log
 .DS_Store
+.vscode-test/

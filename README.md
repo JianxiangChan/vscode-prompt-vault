@@ -1,122 +1,137 @@
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
+
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/media/icon.png" width="132" height="132" alt="Prompt Vault 扩展图标">
+  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/media/icon.png" width="132" height="132" alt="Prompt Vault icon — a blue tile with stacked prompt cards">
 </p>
 
 <h1 align="center">Prompt Vault</h1>
 
-<p align="center"><strong>把常用提示词，变成随手可用的 VS Code 内置能力。</strong></p>
+<p align="center"><strong>Put your best prompts to work, right inside VS Code.</strong></p>
 
-<p align="center">本地优先 · 38 条内置模板 · 在光标处一键插入 · 与 DSH 版 JSON 备份互通</p>
+<p align="center">Local-first · 38 built-in templates · Insert at the caret · JSON backups shared with the DSH edition</p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.1.3-007ACC?style=flat-square" alt="VS Code Marketplace v0.1.3"></a>
-  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.1.3"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="GitHub Release 下载 VSIX"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.2.0-007ACC?style=flat-square" alt="VS Code Marketplace v0.2.0"></a>
+  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="Download the VSIX from GitHub Releases"></a>
   <img src="https://img.shields.io/badge/license-MIT-10B5C9?style=flat-square" alt="MIT License">
-  <img src="https://img.shields.io/badge/VS%20Code-%E2%89%A51.100-162B72?style=flat-square" alt="VS Code 1.100 及以上">
+  <img src="https://img.shields.io/badge/VS%20Code-%E2%89%A51.100-162B72?style=flat-square" alt="Requires VS Code 1.100 or newer">
   <a href="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml"><img src="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
 </p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/media/social-preview.png" alt="Prompt Vault — 本地优先的 VS Code 提示词模板库" width="100%"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/media/social-preview.png" alt="Prompt Vault — a local-first prompt template library for VS Code" width="100%"></a>
 </p>
 
-## 界面一览
+## Interface tour
 
-> 以下均为扩展在真实 VS Code 中的界面截图。拍摄使用隔离的测试环境、默认内置模板和示例草稿，不包含任何个人模板或工作区数据。
+> These are real screenshots of the extension running in VS Code with the English display language. They use an isolated test profile, only the default built-in library, and a temporary sample draft. No personal templates, workspaces, or chat data are included. Built-in prompt titles and bodies are still in their original Chinese in this release.
 
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/docs/screenshots/01-browse-templates.png" alt="Prompt Vault 侧边栏：分类筛选、模板卡片、收藏星标与编辑器中的设计草稿" width="100%">
+  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.2.0/docs/screenshots/en/01-browse-templates.png" alt="Prompt Vault in the VS Code sidebar: English UI with category filters, template cards, favorite stars, and a sample draft in the editor" width="100%">
 </p>
 
-<p align="center"><strong>① 模板库就在侧边栏</strong><br><sub>38 条内置模板开箱即用 · 按分类或收藏筛选 · 标题、标签、正文摘要与字数清晰可见</sub></p>
+<p align="center"><strong>1 · Your prompt library, right in the sidebar</strong><br><sub>38 built-in templates ready to go · filter by category or favorites · titles, tags, excerpts, and character counts at a glance</sub></p>
 
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/docs/screenshots/02-template-preview.png" alt="Prompt Vault 模板预览：代码审查模板的标签、完整正文、插入、复制、编辑与收藏操作" width="100%">
+  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.2.0/docs/screenshots/en/02-template-preview.png" alt="Prompt Vault template preview in English: category and Built-in template badges, tags, character count, full prompt, and Insert into editor, Copy, Edit, Duplicate as new, and Delete actions" width="100%">
 </p>
 
-<p align="center"><strong>② 先读完整正文，再决定怎么用</strong><br><sub>内置标记、分类、标签、字符数与正文一屏掌握 · 插入、复制、编辑、复制为新模板、删除都在手边</sub></p>
+<p align="center"><strong>2 · Read the whole prompt before you use it</strong><br><sub>Category, tags, character count, and complete text in one place · insert, copy, edit, duplicate as new, or delete without leaving the sidebar</sub></p>
 
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/docs/screenshots/03-insert-at-caret.png" alt="Prompt Vault 一键插入：代码审查提示词被写入 review-notes.md 的当前光标处，状态栏显示未保存圆点与确认提示" width="100%">
+  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.2.0/docs/screenshots/en/03-insert-at-caret.png" alt="Prompt Vault one-click insertion in English UI: the code review prompt is appended to review-notes.md at the caret, the editor becomes dirty, and a success toast confirms insertion" width="100%">
 </p>
 
-<p align="center"><strong>③ 一键插入当前编辑器</strong><br><sub>保留已有文稿，把提示词写到光标处 · 模板格式原样保留 · 一次插入就是一次可撤销的编辑</sub></p>
+<p align="center"><strong>3 · Insert into the active editor in one click</strong><br><sub>Keep your existing draft, place the prompt at the caret, preserve its original formatting · every insertion is one undoable edit</sub></p>
 
----
+## Interface language
 
-## 为什么是 Prompt Vault？
+Prompt Vault follows VS Code's display language automatically. The manifest labels (extension title, view, commands), sidebar Webview, native Quick Pick, notifications, validation messages, and storage/import errors are localized together.
 
-好提示词常常散落在聊天记录、笔记和临时文档里。真正要写代码、改文章或做分析时，再去找、复制、切换窗口、整理格式，思路已经断了。
-
-**Prompt Vault 把常用的提示词收进 VS Code 活动栏。** 搜索、预览、选中，一键放进当前编辑器。需要时还能重写、收藏、分组，或者用一份可校验的 JSON 备份带到另一台设备。
-
-它不替你调用模型，也不在后台悄悄改写文稿，只把提示词交付到你的光标处。
-
-## 亮点
-
-| | 能力 | 你可以做什么 |
+| VS Code display language | Prompt Vault interface | Built-in prompt titles and bodies |
 |---|---|---|
-| 📚 | **开箱即用** | 内置 **38 条模板、8 个分类**，涵盖编程开发、写作表达、分析研究、学习成长、效率、创意与通用助手；包含 **16 条土豆姐提示词**。 |
-| 🔍 | **快速找到** | 实时搜索标题、描述、标签和完整正文；按分类或收藏筛选。 |
-| 🌗 | **预览与整理** | 侧边栏宽时列表、正文双栏；窄时在列表和正文间自然切换。新建、编辑、复制为副本、收藏或删除，全在同一个面板。 |
-| ⌨️ | **原地插入** | 把模板放到位；有选区就替换，没选区就在光标处插入。插入后光标停在正文末尾，一次撤销即可还原。 |
-| 📋 | **随手复制** | 不适合直接写入当前文件？点一下复制正文，粘贴到任何应用。 |
-| 🗂️ | **自己的分类** | 新建自定义分类，删除不再使用的空分类。内置模板也可以改成自己的版本。 |
-| 🎒 | **备份可迁移** | 严格校验的 JSON 导出/导入，带合并或替换预览；可读取 DSH 版 Prompt Vault 的备份，也能把备份交还给 DSH 版。 |
-| 🛡️ | **本地优先** | 模板只保存在本机 VS Code 全局存储；无遥测、不联网、不执行提示词、不自动保存或发送编辑器内容。 |
+| Simplified Chinese (`zh-cn`, `zh-Hans`) | Simplified Chinese | Original Chinese prompt content |
+| English and all other languages | English (fallback for unsupported languages) | Original Chinese prompt content; edit any built-in template or add your own in any language |
 
-## 安装
+- Change the language with **Command Palette → Developer: Configure Display Language**, then restart or reload VS Code. VS Code applies the new display language when it reloads the extension host/window.
+- Built-in category names are translated **for display only** in English (for example, `编程开发` appears as `Development`). Stored library names and exported backups remain unchanged for compatibility with the DSH edition.
+- Custom template names, descriptions, tags, categories, and prompt bodies are always shown exactly as authored. The built-in prompt text is product content and is not machine-translated.
+- Backup format identifiers (`dsh-prompt-vault-backup`, version `1`) are language-neutral and never translated.
 
-### 从 VS Code Marketplace 安装（推荐）
+## Why Prompt Vault?
 
-打开 VS Code 的扩展视图（`Ctrl+Shift+X`），搜索 **Prompt Vault — 本地提示词模板库**，点击安装；或在命令面板执行：
+Great prompts tend to get buried in chat history, random notes, and scratch documents. When it is time to write code, edit an article, or analyze a problem, hunting for the right wording and switching windows breaks your flow.
+
+**Prompt Vault keeps reusable prompts one click away in the VS Code Activity Bar.** Search, preview, pick, and insert into your active editor. Edit, favorite, and group templates as your collection grows, then move them between machines with a validated JSON backup.
+
+It does not call a model for you or silently rewrite your files. It simply delivers the right prompt to your caret.
+
+## Highlights
+
+| | Feature | What you can do |
+|---|---|---|
+| 📚 | **Ready out of the box** | **38 built-in templates across 8 categories**, covering development, writing, analysis, learning, productivity, ideation, and general assistance. Includes **16 Poteto prompts**. |
+| 🔍 | **Find the right prompt fast** | Search titles, descriptions, tags, and full prompt text in real time. Narrow results by category or favorites. |
+| 🌗 | **Preview and organize** | The sidebar shows list and detail panes side by side when wide, and switches between them when narrow. Create, edit, duplicate, favorite, and delete in one place. |
+| ⌨️ | **Insert where you type** | With text selected, replace the selection; otherwise insert at the caret. The caret lands after the inserted text, and one Undo reverts the whole insertion. |
+| 📋 | **Copy in a click** | Not writing into the current file? Copy the prompt text to the clipboard for any other app or chat. |
+| 🗂️ | **Your own categories** | Add custom categories and delete empty ones you no longer need. Built-in templates can be edited into your own local versions. |
+| 🎒 | **Portable, validated backups** | Export and import JSON with strict validation and merge or replace previews. Read backups from the DSH edition of Prompt Vault and take them back again. |
+| 🌐 | **Follows VS Code** | Simplified Chinese and English interfaces are bundled; other display languages fall back to English. No separate extension setting needed. |
+| 🛡️ | **Local-first** | Templates live only in VS Code's local global storage. No telemetry, no network access, no prompt execution, and no automatic saving or sending of editor contents. |
+
+## Install
+
+### From the VS Code Marketplace (recommended)
+
+Open the Extensions view (`Ctrl+Shift+X`), search for **Prompt Vault**, and select **Install**. Or run this in the Command Palette:
 
 ```text
 ext install JianxiangChan.prompt-vault-vscode
 ```
 
-也可以使用命令行：
+You can also use the command line:
 
 ```powershell
 code --install-extension JianxiangChan.prompt-vault-vscode
 ```
 
-[**查看 Marketplace 商品页 →**](https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode)
+[**View the Marketplace listing →**](https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode)
 
-### 离线安装 VSIX
+### Offline VSIX
 
-从 [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest) 下载 `prompt-vault-vscode-0.1.3.vsix`，然后：
+Download `prompt-vault-vscode-0.2.0.vsix` from [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest), then run:
 
 ```powershell
-code --install-extension prompt-vault-vscode-0.1.3.vsix
+code --install-extension prompt-vault-vscode-0.2.0.vsix
 ```
 
-或者在扩展视图右上角选择 **… → Install from VSIX…**。
+Alternatively, use **… → Install from VSIX…** in the Extensions view.
 
-> 最低 VS Code 版本：`1.100.0`。开发与真实扩展宿主测试环境：Windows 上的 VS Code `1.151.1`。
+> Minimum VS Code version: `1.100.0`. Development and real Extension Host integration tests use VS Code `1.151.1` on Windows.
 
-## 三步用起来
+## Three steps to use it
 
-1. 打开一个文本文件，把光标放到目标位置；如果要改写已有文字，先选中它。
-2. 点击活动栏的 **Prompt Vault** 图标打开模板库，找到合适的模板，阅读右侧完整预览。
-3. 点击 **插入到编辑器**。模板正文会写入当前活动编辑器，光标落在其后。
+1. Open a text file and put the caret where the prompt should go. Select existing text first if you want to replace it.
+2. Select the **Prompt Vault** icon in the Activity Bar, find a template, and read its full preview.
+3. Select **Insert into editor**. The prompt is written into the active editor and the caret lands after it.
 
-**不想打开面板？** 按 `Ctrl+Shift+P`，执行 `Prompt Vault: 快速插入模板`，输入关键词后回车，模板会直接插入当前编辑器。
+**Prefer the keyboard?** Run `Prompt Vault: Quick Insert Template` from the Command Palette (`Ctrl+Shift+P`), type a keyword, and press Enter to insert into the active editor.
 
-> 插入的是纯文本，不是 snippet。提示词中的 `{{变量}}`、Markdown 或代码围栏都会原样保留，由你决定如何填写。
+> Insertion is plain text rather than a snippet. Placeholders such as `{{variable}}`, Markdown, and code fences are inserted exactly as written so you remain in control.
 
-## 本地数据与隐私
+## Local data and privacy
 
-- 模板、分类和收藏保存在 VS Code 自己的扩展全局存储。Windows 本地环境通常位于：
+- Templates, categories, and favorites are stored in VS Code's own per-user extension storage. In a standard Windows installation this is typically:
   `%APPDATA%\Code\User\globalStorage\jianxiangchan.prompt-vault-vscode\library.json`
-- 写入使用临时文件、`fsync` 与原子替换，并带修订号冲突检查与跨窗口目录锁；检测到损坏文件时不会静默覆盖。
-- **不访问网络、不包含遥测、不调用模型。** 当前 `0.1.x` 不包含 AI 润色或自动分类。
-- 不直接读写 DSH 的 `~/.dsh/data/prompt-vault/library.json`。两套产品各有自己的数据文件，不会争抢状态或自动覆盖编辑。
-- 唯一的网络行为来自你使用的 VS Code 本身或在你要求下打开的链接；扩展运行时没有远程同步。
+- Saves use a temporary file, `fsync`, and atomic replacement, with revision conflict checks and a cross-window directory lock. A damaged library file is never silently overwritten.
+- **No network requests, no telemetry, and no model calls.** The `0.1.x` and `0.2.x` lines do not include AI polishing or automatic categorization.
+- Prompt Vault does not read or modify DSH's `~/.dsh/data/prompt-vault/library.json`. Each product has its own data file and neither overwrites the other's edits.
+- The only network activity comes from VS Code itself or links you explicitly open. The extension runtime has no cloud sync.
 
-## 备份与迁移
+## Backup and migration
 
-Prompt Vault for VS Code 兼容 [DSH 版 Prompt Vault](https://github.com/JianxiangChan/dsh-prompt-vault) 使用的版本化 JSON 备份：
+Prompt Vault for VS Code reads and writes the versioned JSON backup format used by the [DSH edition of Prompt Vault](https://github.com/JianxiangChan/dsh-prompt-vault):
 
 ```json
 {
@@ -128,15 +143,15 @@ Prompt Vault for VS Code 兼容 [DSH 版 Prompt Vault](https://github.com/Jianxi
 }
 ```
 
-| 操作 | 行为 |
+| Action | Behavior |
 |---|---|
-| **导出** | 侧边栏顶部下载按钮 → 系统保存对话框。导出的备份不包含运行时内部修订号。 |
-| **合并导入** | 保留本地已有内容，只新增缺少的模板 ID 与分类；不会覆盖同 ID 的本地编辑，也不复活已删除的内置模板。 |
-| **替换模板库** | 用备份整体恢复模板、收藏、自定义分类及分类名称，包括在另一套产品里的改动。 |
+| **Export** | Download button at the top of the sidebar → native Save dialog. Runtime-only revision data is not included. |
+| **Merge import** | Keep existing local content and add only missing template IDs and categories. Local edits are never overwritten and deleted built-in IDs are not resurrected. |
+| **Replace library** | Restore the backup as a whole, including templates, favorites, custom categories, and category names edited in the other product. |
 
-导入不会直接写入：先校验格式、版本、时间戳、字段、分类引用、ID 冲突、数量上限与 32 MiB 容量，再显示合并或替换预览。确认与预览绑定同一个库修订号；若另一个窗口在预览后写入，会拒绝过期确认并要求重新预览。使用替换前建议先导出自己的备份。
+Imports never write immediately. Prompt Vault first validates the format, version, timestamps, fields, category references, ID conflicts, item limits, and the 32 MiB size limit, then shows a merge or replace preview. Confirmation is bound to the library revision that produced the preview; if another window writes in the meantime, the stale confirmation is rejected and you preview again. Export a backup before using Replace.
 
-## 开发与验证
+## Development and verification
 
 ```powershell
 npm install
@@ -145,28 +160,30 @@ npm test
 npm run package
 ```
 
-- **运行时**：VS Code Extension Host + React 19 侧边栏 Webview，运行时无第三方依赖需要另外安装。
-- **构建**：esbuild 打包宿主入口与 Webview；Webview 使用 nonce CSP、受限 `localResourceRoots` 和类型化消息与宿主通信。宿主只接受模板 ID，正文始终从宿主自己的库读取。
-- **核心测试**：12 项自动化测试，覆盖默认模板与独立性、校验、备份往返、合并/替换、原子持久化、跨窗口锁、幂等重放、冲突、损坏文件保护与忙锁。
-- **真实集成测试**：`npm run test:integration` 在隔离的 VS Code 扩展宿主中验证激活、侧边栏 Webview 解析与 CSP、含 emoji 前缀的光标插入、选区替换、正确光标落点以及单步撤销。
-- **持续集成**：GitHub Actions 在 Ubuntu / Windows × Node.js 22 / 24 上构建、类型检查并运行核心测试。
+- **Runtime:** VS Code Extension Host plus a React 19 sidebar Webview. No unbundled runtime dependencies need installing.
+- **Build:** esbuild bundles the host and Webview. The Webview uses a nonce CSP, restricted `localResourceRoots`, and typed messages to the host. The host accepts only a template ID and reads prompt text from its own library.
+- **Core and localization tests:** 18 automated tests cover seed data and independence, validation, backup round trips, merge/replace, atomic persistence, cross-window locks, idempotent replay, conflicts, damaged-file protection, busy locks, locale detection, complete English/Chinese message catalogs, manifest NLS, localized errors, and unchanged stored category names.
+- **Real VS Code integration:** `npm run test:integration` starts an isolated English VS Code Extension Host and verifies activation, that `vscode.env.language` drives the HTML language and host errors, sidebar Webview resolution and CSP, caret insertion after an emoji prefix, selection replacement, exact caret placement, and single-step Undo. Automated tests also cover Simplified Chinese locale selection, its complete catalog, and localized errors; the original Chinese interface screenshots are preserved in `docs/screenshots/`.
+- **Continuous integration:** GitHub Actions builds, type-checks, and runs the test suite on Ubuntu and Windows with Node.js 22 and 24.
 
-### 品牌资产
+### Brand and screenshot assets
 
-- 扩展图标：[`media/icon.png`](media/icon.png)（256×256，随 VSIX 分发）与可缩放矢量原稿 [`media/icon.svg`](media/icon.svg)。
-- 发布者头像：[`media/icon-128.png`](media/icon-128.png)（128×128，用于 Visual Studio Marketplace Publisher Logo）。
-- 项目主页横幅：[`media/social-preview.png`](media/social-preview.png)（1280×640）。
-- 真实界面截图：[`docs/screenshots/`](docs/screenshots/) 中的模板浏览、正文预览、插入编辑器三张图片（1610×975，取自隔离 VS Code 的默认内置模板与示例草稿，不随 VSIX 分发）。
-- 栅格资产由 [`scripts/generate-brand-assets.py`](scripts/generate-brand-assets.py) 用 Pillow + NumPy 可复现生成（仅开发时需要，不属于扩展运行时）。
-- 截图布景由 [`scripts/showcase-host.cjs`](scripts/showcase-host.cjs) 与 [`test/showcase/index.cjs`](test/showcase/index.cjs) 启动独立用户配置和临时工作区，随后在真实 VS Code 窗口中捕获；不会读取日常配置的模板库。
+- Extension icon: [`media/icon.png`](media/icon.png) (256×256, included in the VSIX) and scalable [`media/icon.svg`](media/icon.svg).
+- Publisher avatar: [`media/icon-128.png`](media/icon-128.png) (128×128, used as the Visual Studio Marketplace Publisher Logo).
+- Hero artwork: [`media/social-preview.png`](media/social-preview.png) (1280×640).
+- Authentic English interface screenshots: [`docs/screenshots/en/`](docs/screenshots/en) — browse, preview, and insert at the caret (1610×975).
+- Authentic Simplified Chinese interface screenshots: [`docs/screenshots/`](docs/screenshots) — the original captures used in the Chinese README. Screenshots and homepage artwork are served through an immutable jsDelivr tag mirror and are not included in the VSIX.
+- Raster artwork is reproducibly generated by [`scripts/generate-brand-assets.py`](scripts/generate-brand-assets.py) with Pillow and NumPy (development only, not a runtime dependency).
+- Screenshots are staged by [`scripts/showcase-host.cjs`](scripts/showcase-host.cjs) and [`test/showcase/index.cjs`](test/showcase/index.cjs) in an isolated VS Code profile with a temporary demo workspace. They never read the templates from your everyday profile.
 
-## 已知边界
+## Known boundaries
 
-- 只操作当前活动的 VS Code 文本编辑器；不会向 Copilot Chat 或其他扩展的聊天输入框注入文字。需要时可复制正文到剪贴板。
-- 没有活动文本编辑器时不会插入，会提示先打开文件并定位光标。
-- `0.1.x` 不包含 AI 润色、自动标题/分类或跨设备实时同步；备份是可迁移快照，不是同步协议。
-- 模板库在当前 VS Code 用户配置内全局可见，不按 workspace 隔离。
-- 当前发布渠道为 **VS Code Marketplace** 与 **GitHub Releases**；其他扩展市场尚未上架。
+- Operates only on the active VS Code text editor. It does not inject text into Copilot Chat or another extension's chat input; copy the prompt to the clipboard when you need it elsewhere.
+- Without an active text editor, insertion stops and asks you to open a file and place the caret.
+- The `0.1.x` and `0.2.x` lines do not include AI polishing, automatic title/category generation, or real-time sync across devices. A backup is a portable snapshot, not a sync protocol.
+- The library is shared across the current VS Code user profile rather than isolated per workspace.
+- UI localization currently covers Simplified Chinese and English. Other display languages fall back to English. Built-in titles, descriptions, tags, and prompt bodies remain in their original Chinese and can be edited locally.
+- Current distribution channels are the **VS Code Marketplace** and **GitHub Releases**. Other extension marketplaces are not yet available.
 
 ## License
 
@@ -174,4 +191,4 @@ npm run package
 
 ---
 
-<p align="center"><sub>Prompt Vault · 让好提示词留在手边。</sub></p>
+<p align="center"><sub>Prompt Vault · Your best prompts, always within reach.</sub></p>

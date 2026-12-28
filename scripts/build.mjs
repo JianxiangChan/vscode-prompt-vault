@@ -42,4 +42,12 @@ await Promise.all([
     minify: true,
     outfile: 'dist/webview.js',
   }),
+  build({
+    ...common,
+    entryPoints: ['scripts/i18n-entry.ts'],
+    platform: 'node',
+    format: 'cjs',
+    target: 'node20',
+    outfile: 'dist/i18n.js',
+  }),
 ])

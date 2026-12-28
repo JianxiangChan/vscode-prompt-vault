@@ -8,9 +8,11 @@ test/**
 scripts/**
 dist/core.js
 dist/store.js
+dist/i18n.js
 tsconfig.json
 esbuild.config.*
 *.vsix
 *.log
 docs/**
 media/social-preview.png
+README.zh-CN.md

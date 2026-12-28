@@ -4,16 +4,34 @@ import { dirname, join } from 'node:path'
 import { createDefaultLibrary } from './core/seed'
 import { normalizeLibrary } from './core/validation'
 import { LIBRARY_VERSION, type Library, type LibrarySkeleton } from './core/types'
+import type { AppLocale } from './i18n'
 
 const LOCK_WAIT_MS = 10_000
 const STALE_LOCK_MS = 30_000
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+const STORE_COPY = {
+  'zh-CN': {
+    conflict: '模板库已在其他窗口更新。',
+    busy: '模板库正在写入，请稍后重试。',
+    invalidJson: '模板库不是有效的 JSON；原文件未被改动。',
+    invalidTopLevel: '模板库文件顶层必须是 JSON 对象；原文件未被改动。',
+    invalidRevision: 'expectedRevision 必须是非负整数。',
+  },
+  en: {
+    conflict: 'The template library was updated in another window.',
+    busy: 'The template library is being saved. Please try again shortly.',
+    invalidJson: 'The template library is not valid JSON. The original file was left untouched.',
+    invalidTopLevel: 'The template library file must contain a JSON object. The original file was left untouched.',
+    invalidRevision: 'expectedRevision must be a non-negative integer.',
+  },
+} as const
+
 export class LibraryConflictError extends Error {
   code = 'conflict'
   current: Library
-  constructor(current: Library) {
-    super('模板库已在其他窗口更新。')
+  constructor(current: Library, locale: AppLocale = 'zh-CN') {
+    super(STORE_COPY[locale].conflict)
     this.name = 'LibraryConflictError'
     this.current = current
   }
@@ -22,8 +40,8 @@ export class LibraryConflictError extends Error {
 export class LibraryBusyError extends Error {
   code = 'library-busy'
   retryable = true
-  constructor() {
-    super('模板库正在写入，请稍后重试。')
+  constructor(locale: AppLocale = 'zh-CN') {
+    super(STORE_COPY[locale].busy)
     this.name = 'LibraryBusyError'
   }
 }
@@ -33,7 +51,7 @@ function sameContent(left: LibrarySkeleton, right: LibrarySkeleton): boolean {
     === JSON.stringify({ categories: right.categories, templates: right.templates })
 }
 
-async function readLibraryFile(file: string): Promise<Library> {
+async function readLibraryFile(file: string, locale: AppLocale): Promise<Library> {
   let text: string
   try {
     text = await readFile(file, 'utf8')
@@ -45,10 +63,10 @@ async function readLibraryFile(file: string): Promise<Library> {
   try {
     parsed = JSON.parse(text)
   } catch {
-    throw new Error('模板库不是有效的 JSON；原文件未被改动。')
+    throw new Error(STORE_COPY[locale].invalidJson)
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    throw new Error('模板库文件顶层必须是 JSON 对象；原文件未被改动。')
+    throw new Error(STORE_COPY[locale].invalidTopLevel)
   }
   const normalized = normalizeLibrary(parsed)
   const rawRevision = (parsed as Record<string, unknown>).revision
@@ -72,12 +90,14 @@ export class LibraryStore {
   private tail: Promise<void> = Promise.resolve()
   private readonly lockWaitMs: number
   private readonly staleLockMs: number
+  private readonly locale: AppLocale
 
-  constructor(file: string, options: { lockWaitMs?: number; staleLockMs?: number } = {}) {
+  constructor(file: string, options: { lockWaitMs?: number; staleLockMs?: number; locale?: AppLocale } = {}) {
     this.file = file
     this.lockDir = `${file}.lock`
     this.lockWaitMs = options.lockWaitMs ?? LOCK_WAIT_MS
     this.staleLockMs = options.staleLockMs ?? STALE_LOCK_MS
+    this.locale = options.locale ?? 'zh-CN'
   }
 
   private async readOwner(): Promise<LockOwner | undefined> {
@@ -120,7 +140,7 @@ export class LibraryStore {
       } catch (error) {
         if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') continue
       }
-      if (Date.now() >= deadline) throw new LibraryBusyError()
+      if (Date.now() >= deadline) throw new LibraryBusyError(this.locale)
       await sleep(wait)
       wait = Math.min(Math.ceil(wait * 1.6), 80)
     }
@@ -161,21 +181,21 @@ export class LibraryStore {
 
   /** Read the current on-disk snapshot, creating the in-memory seed on first use. */
   async read(): Promise<Library> {
-    return structuredClone(await readLibraryFile(this.file))
+    return structuredClone(await readLibraryFile(this.file, this.locale))
   }
 
   async save(expectedRevision: number, library: unknown): Promise<Library> {
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
-      throw new Error('expectedRevision 必须是非负整数。')
+      throw new Error(STORE_COPY[this.locale].invalidRevision)
     }
     const normalized = normalizeLibrary(library)
     return this.enqueue(async () => {
       const owner = await this.acquire()
       try {
-        const current = await readLibraryFile(this.file)
+        const current = await readLibraryFile(this.file, this.locale)
         if (current.revision !== expectedRevision) {
           if (sameContent(current, normalized)) return structuredClone(current)
-          throw new LibraryConflictError(structuredClone(current))
+          throw new LibraryConflictError(structuredClone(current), this.locale)
         }
         const next: Library = {
           ...normalized,

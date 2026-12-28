@@ -1,0 +1,7 @@
+{
+  "displayName": "Prompt Vault — Local Prompt Template Library",
+  "description": "A private, local-first prompt template library for VS Code: search, preview, insert at the caret, manage categories and favorites, and import/export validated JSON backups.",
+  "viewLibraryName": "Prompt Template Library",
+  "commandOpenSidebarTitle": "Open Template Library",
+  "commandQuickInsertTitle": "Quick Insert Template"
+}
