@@ -9,8 +9,8 @@
 <p align="center">本地优先 · 38 条内置模板 · 在光标处一键插入 · 与 DSH 版 JSON 备份互通</p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.1.1-007ACC?style=flat-square" alt="VS Code Marketplace v0.1.1"></a>
-  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.1.1"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="GitHub Release 下载 VSIX"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.1.2-007ACC?style=flat-square" alt="VS Code Marketplace v0.1.2"></a>
+  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.1.2"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="GitHub Release 下载 VSIX"></a>
   <img src="https://img.shields.io/badge/license-MIT-10B5C9?style=flat-square" alt="MIT License">
   <img src="https://img.shields.io/badge/VS%20Code-%E2%89%A51.100-162B72?style=flat-square" alt="VS Code 1.100 及以上">
   <a href="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml"><img src="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
@@ -19,6 +19,28 @@
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/media/social-preview.png" alt="Prompt Vault — 本地优先的 VS Code 提示词模板库" width="100%"></a>
 </p>
+
+## 界面一览
+
+> 以下均为扩展在真实 VS Code 中的界面截图。拍摄使用隔离的测试环境、默认内置模板和示例草稿，不包含任何个人模板或工作区数据。
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/docs/screenshots/01-browse-templates.png" alt="Prompt Vault 侧边栏：分类筛选、模板卡片、收藏星标与编辑器中的设计草稿" width="100%">
+</p>
+
+<p align="center"><strong>① 模板库就在侧边栏</strong><br><sub>38 条内置模板开箱即用 · 按分类或收藏筛选 · 标题、标签、正文摘要与字数清晰可见</sub></p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/docs/screenshots/02-template-preview.png" alt="Prompt Vault 模板预览：代码审查模板的标签、完整正文、插入、复制、编辑与收藏操作" width="100%">
+</p>
+
+<p align="center"><strong>② 先读完整正文，再决定怎么用</strong><br><sub>内置标记、分类、标签、字符数与正文一屏掌握 · 插入、复制、编辑、复制为新模板、删除都在手边</sub></p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/docs/screenshots/03-insert-at-caret.png" alt="Prompt Vault 一键插入：代码审查提示词被写入 review-notes.md 的当前光标处，状态栏显示未保存圆点与确认提示" width="100%">
+</p>
+
+<p align="center"><strong>③ 一键插入当前编辑器</strong><br><sub>保留已有文稿，把提示词写到光标处 · 模板格式原样保留 · 一次插入就是一次可撤销的编辑</sub></p>
 
 ---
 
@@ -63,10 +85,10 @@ code --install-extension JianxiangChan.prompt-vault-vscode
 
 ### 离线安装 VSIX
 
-从 [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest) 下载 `prompt-vault-vscode-0.1.1.vsix`，然后：
+从 [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest) 下载 `prompt-vault-vscode-0.1.2.vsix`，然后：
 
 ```powershell
-code --install-extension prompt-vault-vscode-0.1.1.vsix
+code --install-extension prompt-vault-vscode-0.1.2.vsix
 ```
 
 或者在扩展视图右上角选择 **… → Install from VSIX…**。
@@ -134,7 +156,9 @@ npm run package
 - 扩展图标：[`media/icon.png`](media/icon.png)（256×256，随 VSIX 分发）与可缩放矢量原稿 [`media/icon.svg`](media/icon.svg)。
 - 发布者头像：[`media/icon-128.png`](media/icon-128.png)（128×128，用于 Visual Studio Marketplace Publisher Logo）。
 - 项目主页横幅：[`media/social-preview.png`](media/social-preview.png)（1280×640）。
+- 真实界面截图：[`docs/screenshots/`](docs/screenshots/) 中的模板浏览、正文预览、插入编辑器三张图片（1610×975，取自隔离 VS Code 的默认内置模板与示例草稿，不随 VSIX 分发）。
 - 栅格资产由 [`scripts/generate-brand-assets.py`](scripts/generate-brand-assets.py) 用 Pillow + NumPy 可复现生成（仅开发时需要，不属于扩展运行时）。
+- 截图布景由 [`scripts/showcase-host.cjs`](scripts/showcase-host.cjs) 与 [`test/showcase/index.cjs`](test/showcase/index.cjs) 启动独立用户配置和临时工作区，随后在真实 VS Code 窗口中捕获；不会读取日常配置的模板库。
 
 ## 已知边界
 

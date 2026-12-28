@@ -1,5 +1,11 @@
 # Change Log
 
+## 0.1.2
+
+- Added three genuine UI screenshots to the GitHub homepage and Marketplace README: browse the template library, read a complete preview, and insert a prompt at the editor caret.
+- Documented that screenshots were captured from an isolated VS Code profile using only the default built-in templates and a temporary demo draft; no personal library or workspace data is included.
+- Added the isolated showcase staging harness and kept documentation screenshots and developer tooling out of the VSIX. No runtime behavior changed from 0.1.1.
+
 ## 0.1.1
 
 - Added the official Prompt Vault icon for VS Code, the Extensions view, and the Marketplace listing, with a scalable vector source and reproducible raster artwork.
