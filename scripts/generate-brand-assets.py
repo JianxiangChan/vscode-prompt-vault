@@ -305,9 +305,12 @@ def make_social_preview(icon_master: Image.Image) -> Image.Image:
 def main() -> None:
     MEDIA.mkdir(exist_ok=True)
     icon_master = make_icon()
-    icon_master.resize((256, 256), Image.Resampling.LANCZOS).save(MEDIA / "icon.png", optimize=True)
+    icon_256 = icon_master.resize((256, 256), Image.Resampling.LANCZOS)
+    icon_256.save(MEDIA / "icon.png", optimize=True)
+    icon_256.resize((128, 128), Image.Resampling.LANCZOS).save(MEDIA / "icon-128.png", optimize=True)
     make_social_preview(icon_master).save(MEDIA / "social-preview.png", optimize=True)
     print(f"Wrote {MEDIA / 'icon.png'} (256x256)")
+    print(f"Wrote {MEDIA / 'icon-128.png'} (128x128, Marketplace publisher avatar)")
     print(f"Wrote {MEDIA / 'social-preview.png'} (1280x640)")
 
 

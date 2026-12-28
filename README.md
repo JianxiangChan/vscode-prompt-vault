@@ -132,6 +132,7 @@ npm run package
 ### 品牌资产
 
 - 扩展图标：[`media/icon.png`](media/icon.png)（256×256，随 VSIX 分发）与可缩放矢量原稿 [`media/icon.svg`](media/icon.svg)。
+- 发布者头像：[`media/icon-128.png`](media/icon-128.png)（128×128，用于 Visual Studio Marketplace Publisher Logo）。
 - 项目主页横幅：[`media/social-preview.png`](media/social-preview.png)（1280×640）。
 - 栅格资产由 [`scripts/generate-brand-assets.py`](scripts/generate-brand-assets.py) 用 Pillow + NumPy 可复现生成（仅开发时需要，不属于扩展运行时）。
 
