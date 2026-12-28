@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 1024 1024" fill="none">
+  <title>Prompt Vault — VS Code extension icon</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0A123E"/>
+      <stop offset=".52" stop-color="#122B89"/>
+      <stop offset="1" stop-color="#0869B7"/>
+    </linearGradient>
+    <radialGradient id="cyan-light" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#42C6FF" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#42C6FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="indigo-light" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#7356F2" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#7356F2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="azure-card" x1="0" y1="0" x2="0" y2="474" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#85CEFF" stop-opacity=".91"/>
+      <stop offset="1" stop-color="#3D90FF" stop-opacity=".91"/>
+    </linearGradient>
+    <linearGradient id="aqua-card" x1="0" y1="0" x2="0" y2="460" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6FEFEB" stop-opacity=".91"/>
+      <stop offset="1" stop-color="#1BB6D4" stop-opacity=".91"/>
+    </linearGradient>
+    <linearGradient id="porcelain-card" x1="496" y1="228" x2="496" y2="780" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DDEDFF"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="357" y1="0" x2="471" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#207CFF"/>
+      <stop offset="1" stop-color="#05BFD4"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="609" y1="595" x2="609" y2="709" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFEFA6"/>
+      <stop offset="1" stop-color="#FFAE48"/>
+    </linearGradient>
+    <linearGradient id="spark-small" x1="666" y1="573" x2="666" y2="607" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9D6"/>
+      <stop offset="1" stop-color="#FFCC6C"/>
+    </linearGradient>
+    <filter id="card-shadow" x="-40%" y="-40%" width="180%" height="200%">
+      <feDropShadow dx="0" dy="24" stdDeviation="26" flood-color="#020825" flood-opacity=".32"/>
+    </filter>
+    <filter id="front-shadow" x="-40%" y="-40%" width="180%" height="200%">
+      <feDropShadow dx="0" dy="28" stdDeviation="30" flood-color="#020825" flood-opacity=".46"/>
+    </filter>
+    <filter id="warm-glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <clipPath id="tile-clip">
+      <rect width="1024" height="1024" rx="228"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#tile-clip)">
+    <rect width="1024" height="1024" fill="url(#tile)"/>
+    <circle cx="788" cy="164" r="635" fill="url(#cyan-light)"/>
+    <circle cx="102" cy="962" r="696" fill="url(#indigo-light)"/>
+
+    <!-- Back-left azure template card -->
+    <g transform="rotate(-17 358 504)" filter="url(#card-shadow)">
+      <rect x="172" y="267" width="372" height="474" rx="72" fill="url(#azure-card)"/>
+      <rect x="175" y="270" width="366" height="468" rx="69" stroke="#EBF8FF" stroke-opacity=".29" stroke-width="6"/>
+      <rect x="230" y="371" width="148" height="22" rx="11" fill="#FFFFFF" fill-opacity=".38"/>
+      <rect x="230" y="431" width="235" height="18" rx="9" fill="#FFFFFF" fill-opacity=".26"/>
+      <rect x="230" y="476" width="184" height="18" rx="9" fill="#FFFFFF" fill-opacity=".21"/>
+    </g>
+
+    <!-- Back-right aqua template card -->
+    <g transform="rotate(16 665 512)" filter="url(#card-shadow)">
+      <rect x="488" y="282" width="354" height="460" rx="70" fill="url(#aqua-card)"/>
+      <rect x="491" y="285" width="348" height="454" rx="67" stroke="#E7FFFF" stroke-opacity=".33" stroke-width="6"/>
+      <rect x="540" y="382" width="138" height="22" rx="11" fill="#FFFFFF" fill-opacity=".40"/>
+      <rect x="540" y="442" width="224" height="18" rx="9" fill="#FFFFFF" fill-opacity=".28"/>
+      <rect x="540" y="487" width="172" height="18" rx="9" fill="#FFFFFF" fill-opacity=".23"/>
+    </g>
+
+    <!-- Foreground prompt card -->
+    <g transform="rotate(-4 496 504)" filter="url(#front-shadow)">
+      <rect x="287" y="228" width="418" height="552" rx="82" fill="url(#porcelain-card)"/>
+      <rect x="292" y="233" width="408" height="542" rx="78" stroke="#FFFFFF" stroke-opacity=".67" stroke-width="5"/>
+      <rect x="357" y="311" width="114" height="33" rx="16.5" fill="url(#accent)"/>
+      <rect x="357" y="399" width="281" height="33" rx="16.5" fill="#122A6F"/>
+      <rect x="357" y="462" width="230" height="31" rx="15.5" fill="#193A8F"/>
+      <rect x="357" y="523" width="184" height="31" rx="15.5" fill="#1E5CBC"/>
+      <polygon points="609,595 622.4,638.6 666,652 622.4,665.4 609,709 595.6,665.4 552,652 595.6,638.6" fill="#FFA93F" fill-opacity=".32" filter="url(#warm-glow)"/>
+      <polygon points="609,595 622.4,638.6 666,652 622.4,665.4 609,709 595.6,665.4 552,652 595.6,638.6" fill="url(#spark)"/>
+      <polygon points="666,573 670,586 683,590 670,594 666,607 662,594 649,590 662,586" fill="url(#spark-small)"/>
+    </g>
+
+    <rect x="15" y="15" width="994" height="994" rx="213" stroke="#C4E5FF" stroke-opacity=".13" stroke-width="7"/>
+  </g>
+</svg>

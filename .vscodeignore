@@ -13,3 +13,4 @@ esbuild.config.*
 *.vsix
 *.log
 docs/**
+media/social-preview.png

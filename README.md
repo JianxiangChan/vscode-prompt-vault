@@ -1,76 +1,120 @@
-# Prompt Vault for VS Code
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/media/icon.png" width="132" height="132" alt="Prompt Vault 扩展图标">
+</p>
 
-[![CI](https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml/badge.svg)](https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml)
+<h1 align="center">Prompt Vault</h1>
 
-一个本地优先、隐私友好的提示词模板库，以 VS Code 侧边栏 Webview 呈现。它可以独立使用，不依赖 DeepSeek Harness。
+<p align="center"><strong>把常用提示词，变成随手可用的 VS Code 内置能力。</strong></p>
 
-## 功能
+<p align="center">本地优先 · 38 条内置模板 · 在光标处一键插入 · 与 DSH 版 JSON 备份互通</p>
 
-- 活动栏 **Prompt Vault** 图标，点击后在侧边栏浏览模板库。
-- 开箱即用 **38 条内置模板、8 个分类**：
-  - 编程开发、写作表达、分析研究、学习成长、工作效率、创意策划、通用助手共 22 条；
-  - 「土豆姐提示词」16 条。
-- 搜索标题、描述、标签与完整正文；按分类或收藏筛选。
-- 卡片列表 + 完整正文预览；宽面板自动双栏，窄侧边栏为列表/预览单栏切换。
-- 新建、编辑、复制为副本、删除（二次确认）、收藏。
-- 新建自定义分类；可删除空的自定义分类。内置模板允许编辑，修改保存在本机安装中。
-- 一键插入当前编辑器光标处，或替换当前选区。纯文本原样插入，变量占位符不会被改写为编辑器 snippet；一次插入是一次独立撤销步骤。
-- 插入后光标位于插入内容之后，并滚动到可见位置；文档已有选区时用模板正文替换选区。
-- 复制模板正文到剪贴板。
-- 命令面板快速入口：`Prompt Vault: 快速插入模板`，无需打开侧边栏。
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.1.1-007ACC?style=flat-square" alt="VS Code Marketplace v0.1.1"></a>
+  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.1.1"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="GitHub Release 下载 VSIX"></a>
+  <img src="https://img.shields.io/badge/license-MIT-10B5C9?style=flat-square" alt="MIT License">
+  <img src="https://img.shields.io/badge/VS%20Code-%E2%89%A51.100-162B72?style=flat-square" alt="VS Code 1.100 及以上">
+  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml"><img src="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+</p>
 
-## 安装（本地 VSIX）
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/media/social-preview.png" alt="Prompt Vault — 本地优先的 VS Code 提示词模板库" width="100%"></a>
+</p>
 
-从本项目的 Release/构建产物取得 `prompt-vault-vscode-0.1.0.vsix`，然后任选其一：
+---
 
-```powershell
-code --install-extension prompt-vault-vscode-0.1.0.vsix
+## 为什么是 Prompt Vault？
+
+好提示词常常散落在聊天记录、笔记和临时文档里。真正要写代码、改文章或做分析时，再去找、复制、切换窗口、整理格式，思路已经断了。
+
+**Prompt Vault 把常用的提示词收进 VS Code 活动栏。** 搜索、预览、选中，一键放进当前编辑器。需要时还能重写、收藏、分组，或者用一份可校验的 JSON 备份带到另一台设备。
+
+它不替你调用模型，也不在后台悄悄改写文稿，只把提示词交付到你的光标处。
+
+## 亮点
+
+| | 能力 | 你可以做什么 |
+|---|---|---|
+| 📚 | **开箱即用** | 内置 **38 条模板、8 个分类**，涵盖编程开发、写作表达、分析研究、学习成长、效率、创意与通用助手；包含 **16 条土豆姐提示词**。 |
+| 🔍 | **快速找到** | 实时搜索标题、描述、标签和完整正文；按分类或收藏筛选。 |
+| 🌗 | **预览与整理** | 侧边栏宽时列表、正文双栏；窄时在列表和正文间自然切换。新建、编辑、复制为副本、收藏或删除，全在同一个面板。 |
+| ⌨️ | **原地插入** | 把模板放到位；有选区就替换，没选区就在光标处插入。插入后光标停在正文末尾，一次撤销即可还原。 |
+| 📋 | **随手复制** | 不适合直接写入当前文件？点一下复制正文，粘贴到任何应用。 |
+| 🗂️ | **自己的分类** | 新建自定义分类，删除不再使用的空分类。内置模板也可以改成自己的版本。 |
+| 🎒 | **备份可迁移** | 严格校验的 JSON 导出/导入，带合并或替换预览；可读取 DSH 版 Prompt Vault 的备份，也能把备份交还给 DSH 版。 |
+| 🛡️ | **本地优先** | 模板只保存在本机 VS Code 全局存储；无遥测、不联网、不执行提示词、不自动保存或发送编辑器内容。 |
+
+## 安装
+
+### 从 VS Code Marketplace 安装（推荐）
+
+打开 VS Code 的扩展视图（`Ctrl+Shift+X`），搜索 **Prompt Vault — 本地提示词模板库**，点击安装；或在命令面板执行：
+
+```text
+ext install JianxiangChan.prompt-vault-vscode
 ```
 
-或在 VS Code 扩展面板右上角选择 **Install from VSIX…**。
+也可以使用命令行：
 
-最低 VS Code 版本：`1.100.0`。已在本机 VS Code `1.151.1` 上开发与验证。
+```powershell
+code --install-extension JianxiangChan.prompt-vault-vscode
+```
 
-GitHub Releases 提供同一版本的可下载 `.vsix`。源码、问题反馈与开发说明见 [GitHub 仓库](https://github.com/JianxiangChan/vscode-prompt-vault)。
+[**查看 Marketplace 商品页 →**](https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode)
 
-## 使用
+### 离线安装 VSIX
 
-1. 点击活动栏 **Prompt Vault**，或执行命令 `Prompt Vault: 打开模板库`。
-2. 打开一个文本文件，将光标放到目标位置，或选中要替换的文字。
-3. 在模板卡片右侧预览正文，点击 **插入到编辑器**。
+从 [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest) 下载 `prompt-vault-vscode-0.1.1.vsix`，然后：
 
-也支持 `Ctrl+Shift+P` → `Prompt Vault: 快速插入模板`：输入关键词，选择模板后回车插入当前编辑器。
+```powershell
+code --install-extension prompt-vault-vscode-0.1.1.vsix
+```
 
-### 数据与隐私
+或者在扩展视图右上角选择 **… → Install from VSIX…**。
 
-- 模板与分类保存在本机 VS Code 扩展全局存储中，Windows 通常位于：
+> 最低 VS Code 版本：`1.100.0`。开发与真实扩展宿主测试环境：Windows 上的 VS Code `1.151.1`。
+
+## 三步用起来
+
+1. 打开一个文本文件，把光标放到目标位置；如果要改写已有文字，先选中它。
+2. 点击活动栏的 **Prompt Vault** 图标打开模板库，找到合适的模板，阅读右侧完整预览。
+3. 点击 **插入到编辑器**。模板正文会写入当前活动编辑器，光标落在其后。
+
+**不想打开面板？** 按 `Ctrl+Shift+P`，执行 `Prompt Vault: 快速插入模板`，输入关键词后回车，模板会直接插入当前编辑器。
+
+> 插入的是纯文本，不是 snippet。提示词中的 `{{变量}}`、Markdown 或代码围栏都会原样保留，由你决定如何填写。
+
+## 本地数据与隐私
+
+- 模板、分类和收藏保存在 VS Code 自己的扩展全局存储。Windows 本地环境通常位于：
   `%APPDATA%\Code\User\globalStorage\jianxiangchan.prompt-vault-vscode\library.json`
-- 不执行提示词中的任何内容，不自动发送、不自动保存编辑器文件。
-- 不包含遥测，不访问网络；0.1.0 不含 AI 润色。
-- 写入使用临时文件 + fsync + 原子替换，带修订号冲突检查与跨窗口目录锁。
-- 不直接读写 DSH 的 `~/.dsh/data/prompt-vault/library.json`，避免两套产品互相争用状态。
+- 写入使用临时文件、`fsync` 与原子替换，并带修订号冲突检查与跨窗口目录锁；检测到损坏文件时不会静默覆盖。
+- **不访问网络、不包含遥测、不调用模型。** 当前 `0.1.x` 不包含 AI 润色或自动分类。
+- 不直接读写 DSH 的 `~/.dsh/data/prompt-vault/library.json`。两套产品各有自己的数据文件，不会争抢状态或自动覆盖编辑。
+- 唯一的网络行为来自你使用的 VS Code 本身或在你要求下打开的链接；扩展运行时没有远程同步。
 
-### JSON 备份
+## 备份与迁移
 
-扩展兼容 Prompt Vault / DSH 的版本化备份格式：
+Prompt Vault for VS Code 兼容 [DSH 版 Prompt Vault](https://github.com/JianxiangChan/dsh-prompt-vault) 使用的版本化 JSON 备份：
 
 ```json
 {
   "format": "dsh-prompt-vault-backup",
   "formatVersion": 1,
-  "exportedAt": "2026-12-26T06:00:00.000Z",
+  "exportedAt": "2026-12-28T00:00:00.000Z",
   "categories": [],
   "templates": []
 }
 ```
 
-- **导出**：顶部下载按钮 → 系统保存对话框；运行时不带内部 revision。
-- **导入**：顶部上传按钮 → 选择 JSON → 严格校验格式、版本、时间戳、字段、未知分类引用与容量 → 显示合并或替换预览 → 二次确认后才写入。
-- **合并**保留本地已修改的模板，不覆盖同 ID 条目，也不复活用户删除的内置 ID；分类名称相同映射到本地分类，容量/ID 冲突有提示。
-- **替换**整体恢复备份；预览会显示将被覆盖的当前数量并给出警告，建议先导出备份。
-- 备份上限 32 MiB；导入预览绑定模板库 revision，预览后若有别的窗口写入，确认会被拒绝并要求重新预览。
+| 操作 | 行为 |
+|---|---|
+| **导出** | 侧边栏顶部下载按钮 → 系统保存对话框。导出的备份不包含运行时内部修订号。 |
+| **合并导入** | 保留本地已有内容，只新增缺少的模板 ID 与分类；不会覆盖同 ID 的本地编辑，也不复活已删除的内置模板。 |
+| **替换模板库** | 用备份整体恢复模板、收藏、自定义分类及分类名称，包括在另一套产品里的改动。 |
 
-## 开发
+导入不会直接写入：先校验格式、版本、时间戳、字段、分类引用、ID 冲突、数量上限与 32 MiB 容量，再显示合并或替换预览。确认与预览绑定同一个库修订号；若另一个窗口在预览后写入，会拒绝过期确认并要求重新预览。使用替换前建议先导出自己的备份。
+
+## 开发与验证
 
 ```powershell
 npm install
@@ -79,15 +123,30 @@ npm test
 npm run package
 ```
 
-- 运行时：VS Code Extension Host + React 19 侧边栏。
-- 构建：esbuild 打包 `src/extension.ts`（Node）与 `src/webview/main.tsx`（browser）；无运行时第三方依赖发布，React 已打入 webview bundle。
-- 核心逻辑：`src/core`（校验、种子、备份、合并）与 `src/store.ts`（文件持久化）。
-- Webview 使用 nonce CSP、受限 `localResourceRoots`，仅通过带相关 ID 的消息与扩展宿主通信。宿主只接受模板 ID，正文由宿主从自己的库读取后插入。
+- **运行时**：VS Code Extension Host + React 19 侧边栏 Webview，运行时无第三方依赖需要另外安装。
+- **构建**：esbuild 打包宿主入口与 Webview；Webview 使用 nonce CSP、受限 `localResourceRoots` 和类型化消息与宿主通信。宿主只接受模板 ID，正文始终从宿主自己的库读取。
+- **核心测试**：12 项自动化测试，覆盖默认模板与独立性、校验、备份往返、合并/替换、原子持久化、跨窗口锁、幂等重放、冲突、损坏文件保护与忙锁。
+- **真实集成测试**：`npm run test:integration` 在隔离的 VS Code 扩展宿主中验证激活、侧边栏 Webview 解析与 CSP、含 emoji 前缀的光标插入、选区替换、正确光标落点以及单步撤销。
+- **持续集成**：GitHub Actions 在 Ubuntu / Windows × Node.js 22 / 24 上构建、类型检查并运行核心测试。
+
+### 品牌资产
+
+- 扩展图标：[`media/icon.png`](media/icon.png)（256×256，随 VSIX 分发）与可缩放矢量原稿 [`media/icon.svg`](media/icon.svg)。
+- 项目主页横幅：[`media/social-preview.png`](media/social-preview.png)（1280×640）。
+- 栅格资产由 [`scripts/generate-brand-assets.py`](scripts/generate-brand-assets.py) 用 Pillow + NumPy 可复现生成（仅开发时需要，不属于扩展运行时）。
 
 ## 已知边界
 
-- 只能操作当前活动的 VS Code 文本编辑器；不会向 Copilot Chat 或其他扩展的聊天输入框注入文字。可复制到剪贴板。
-- 无活动文本编辑器时插入会提示先打开文件并定位光标。
-- 未上架 VS Code Marketplace / Open VSX；当前交付 `.vsix` 本地安装。
-- AI 润色/自动分类不在 0.1.0 范围。
-- 可见的模板库为全局共享，不按 workspace 隔离。
+- 只操作当前活动的 VS Code 文本编辑器；不会向 Copilot Chat 或其他扩展的聊天输入框注入文字。需要时可复制正文到剪贴板。
+- 没有活动文本编辑器时不会插入，会提示先打开文件并定位光标。
+- `0.1.x` 不包含 AI 润色、自动标题/分类或跨设备实时同步；备份是可迁移快照，不是同步协议。
+- 模板库在当前 VS Code 用户配置内全局可见，不按 workspace 隔离。
+- 当前发布渠道为 **VS Code Marketplace** 与 **GitHub Releases**；其他扩展市场尚未上架。
+
+## License
+
+[MIT](LICENSE) © JianxiangChan
+
+---
+
+<p align="center"><sub>Prompt Vault · 让好提示词留在手边。</sub></p>

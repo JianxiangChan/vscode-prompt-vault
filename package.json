@@ -2,7 +2,7 @@
   "name": "prompt-vault-vscode",
   "displayName": "Prompt Vault — 本地提示词模板库",
   "description": "A private, local-first prompt template library for VS Code: search, preview, insert at the caret, manage categories and favorites, and import/export validated JSON backups.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "jianxiangchan",
   "license": "MIT",
   "repository": {
@@ -13,6 +13,7 @@
   "bugs": {
     "url": "https://github.com/JianxiangChan/vscode-prompt-vault/issues"
   },
+  "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.100.0"
   },
