@@ -1,5 +1,10 @@
 # Change Log
 
+## 0.1.3
+
+- Served README icons, hero artwork, and all three UI screenshots from the immutable jsDelivr mirror pinned to `v0.1.2`, after raw GitHub intermittently returned HTTP 503 for screenshot requests on the Marketplace listing.
+- Republished the Marketplace README so the gallery loads from a stable HTTPS image host. No code, data format, or UI behavior changed from 0.1.2.
+
 ## 0.1.2
 
 - Added three genuine UI screenshots to the GitHub homepage and Marketplace README: browse the template library, read a complete preview, and insert a prompt at the editor caret.

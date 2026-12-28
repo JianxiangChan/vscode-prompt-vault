@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/media/icon.png" width="132" height="132" alt="Prompt Vault 扩展图标">
+  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/media/icon.png" width="132" height="132" alt="Prompt Vault 扩展图标">
 </p>
 
 <h1 align="center">Prompt Vault</h1>
@@ -9,15 +9,15 @@
 <p align="center">本地优先 · 38 条内置模板 · 在光标处一键插入 · 与 DSH 版 JSON 备份互通</p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.1.2-007ACC?style=flat-square" alt="VS Code Marketplace v0.1.2"></a>
-  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.1.2"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="GitHub Release 下载 VSIX"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.1.3-007ACC?style=flat-square" alt="VS Code Marketplace v0.1.3"></a>
+  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.1.3"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="GitHub Release 下载 VSIX"></a>
   <img src="https://img.shields.io/badge/license-MIT-10B5C9?style=flat-square" alt="MIT License">
   <img src="https://img.shields.io/badge/VS%20Code-%E2%89%A51.100-162B72?style=flat-square" alt="VS Code 1.100 及以上">
   <a href="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml"><img src="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
 </p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/media/social-preview.png" alt="Prompt Vault — 本地优先的 VS Code 提示词模板库" width="100%"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/media/social-preview.png" alt="Prompt Vault — 本地优先的 VS Code 提示词模板库" width="100%"></a>
 </p>
 
 ## 界面一览
@@ -25,19 +25,19 @@
 > 以下均为扩展在真实 VS Code 中的界面截图。拍摄使用隔离的测试环境、默认内置模板和示例草稿，不包含任何个人模板或工作区数据。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/docs/screenshots/01-browse-templates.png" alt="Prompt Vault 侧边栏：分类筛选、模板卡片、收藏星标与编辑器中的设计草稿" width="100%">
+  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/docs/screenshots/01-browse-templates.png" alt="Prompt Vault 侧边栏：分类筛选、模板卡片、收藏星标与编辑器中的设计草稿" width="100%">
 </p>
 
 <p align="center"><strong>① 模板库就在侧边栏</strong><br><sub>38 条内置模板开箱即用 · 按分类或收藏筛选 · 标题、标签、正文摘要与字数清晰可见</sub></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/docs/screenshots/02-template-preview.png" alt="Prompt Vault 模板预览：代码审查模板的标签、完整正文、插入、复制、编辑与收藏操作" width="100%">
+  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/docs/screenshots/02-template-preview.png" alt="Prompt Vault 模板预览：代码审查模板的标签、完整正文、插入、复制、编辑与收藏操作" width="100%">
 </p>
 
 <p align="center"><strong>② 先读完整正文，再决定怎么用</strong><br><sub>内置标记、分类、标签、字符数与正文一屏掌握 · 插入、复制、编辑、复制为新模板、删除都在手边</sub></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JianxiangChan/vscode-prompt-vault/main/docs/screenshots/03-insert-at-caret.png" alt="Prompt Vault 一键插入：代码审查提示词被写入 review-notes.md 的当前光标处，状态栏显示未保存圆点与确认提示" width="100%">
+  <img src="https://cdn.jsdelivr.net/gh/JianxiangChan/vscode-prompt-vault@v0.1.2/docs/screenshots/03-insert-at-caret.png" alt="Prompt Vault 一键插入：代码审查提示词被写入 review-notes.md 的当前光标处，状态栏显示未保存圆点与确认提示" width="100%">
 </p>
 
 <p align="center"><strong>③ 一键插入当前编辑器</strong><br><sub>保留已有文稿，把提示词写到光标处 · 模板格式原样保留 · 一次插入就是一次可撤销的编辑</sub></p>
@@ -85,10 +85,10 @@ code --install-extension JianxiangChan.prompt-vault-vscode
 
 ### 离线安装 VSIX
 
-从 [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest) 下载 `prompt-vault-vscode-0.1.2.vsix`，然后：
+从 [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest) 下载 `prompt-vault-vscode-0.1.3.vsix`，然后：
 
 ```powershell
-code --install-extension prompt-vault-vscode-0.1.2.vsix
+code --install-extension prompt-vault-vscode-0.1.3.vsix
 ```
 
 或者在扩展视图右上角选择 **… → Install from VSIX…**。
