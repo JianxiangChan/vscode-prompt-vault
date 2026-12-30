@@ -1,5 +1,10 @@
 # Change Log
 
+## 0.2.1
+
+- Moved the extension from the generic `Other` Marketplace category to `AI` for better discovery among prompt and AI workflow tools.
+- Marketplace metadata and release version update only; UI, runtime behavior, localization, and data format are unchanged from 0.2.0.
+
 ## 0.2.0
 
 - Added automatic UI localization that follows VS Code's display language: Simplified Chinese (`zh-cn` / `zh-Hans`) shows Chinese, while English and unsupported languages fall back to English.

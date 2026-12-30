@@ -11,8 +11,8 @@
 <p align="center">Local-first · 38 built-in templates · Insert at the caret · JSON backups shared with the DSH edition</p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.2.0-007ACC?style=flat-square" alt="VS Code Marketplace v0.2.0"></a>
-  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="Download the VSIX from GitHub Releases"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.2.1-007ACC?style=flat-square" alt="VS Code Marketplace v0.2.1"></a>
+  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.2.1"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="Download the VSIX from GitHub Releases"></a>
   <img src="https://img.shields.io/badge/license-MIT-10B5C9?style=flat-square" alt="MIT License">
   <img src="https://img.shields.io/badge/VS%20Code-%E2%89%A51.100-162B72?style=flat-square" alt="Requires VS Code 1.100 or newer">
   <a href="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml"><img src="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
@@ -100,10 +100,10 @@ code --install-extension JianxiangChan.prompt-vault-vscode
 
 ### Offline VSIX
 
-Download `prompt-vault-vscode-0.2.0.vsix` from [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest), then run:
+Download `prompt-vault-vscode-0.2.1.vsix` from [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest), then run:
 
 ```powershell
-code --install-extension prompt-vault-vscode-0.2.0.vsix
+code --install-extension prompt-vault-vscode-0.2.1.vsix
 ```
 
 Alternatively, use **… → Install from VSIX…** in the Extensions view.

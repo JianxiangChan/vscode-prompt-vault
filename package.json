@@ -2,7 +2,7 @@
   "name": "prompt-vault-vscode",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "jianxiangchan",
   "license": "MIT",
   "repository": {
@@ -18,7 +18,7 @@
     "vscode": "^1.100.0"
   },
   "categories": [
-    "Other"
+    "AI"
   ],
   "keywords": [
     "prompts",

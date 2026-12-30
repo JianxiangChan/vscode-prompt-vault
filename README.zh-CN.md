@@ -11,8 +11,8 @@
 <p align="center">本地优先 · 38 条内置模板 · 在光标处一键插入 · 与 DSH 版 JSON 备份互通</p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.2.0-007ACC?style=flat-square" alt="VS Code Marketplace v0.2.0"></a>
-  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="GitHub Release 下载 VSIX"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=JianxiangChan.prompt-vault-vscode"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v0.2.1-007ACC?style=flat-square" alt="VS Code Marketplace v0.2.1"></a>
+  <a href="https://github.com/JianxiangChan/vscode-prompt-vault/releases/tag/v0.2.1"><img src="https://img.shields.io/badge/GitHub%20Release-Download%20VSIX-2B6AE8?style=flat-square" alt="GitHub Release 下载 VSIX"></a>
   <img src="https://img.shields.io/badge/license-MIT-10B5C9?style=flat-square" alt="MIT License">
   <img src="https://img.shields.io/badge/VS%20Code-%E2%89%A51.100-162B72?style=flat-square" alt="VS Code 1.100 及以上">
   <a href="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml"><img src="https://github.com/JianxiangChan/vscode-prompt-vault/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
@@ -102,10 +102,10 @@ code --install-extension JianxiangChan.prompt-vault-vscode
 
 ### 离线安装 VSIX
 
-从 [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest) 下载 `prompt-vault-vscode-0.2.0.vsix`，然后：
+从 [GitHub Releases](https://github.com/JianxiangChan/vscode-prompt-vault/releases/latest) 下载 `prompt-vault-vscode-0.2.1.vsix`，然后：
 
 ```powershell
-code --install-extension prompt-vault-vscode-0.2.0.vsix
+code --install-extension prompt-vault-vscode-0.2.1.vsix
 ```
 
 或者在扩展视图右上角选择 **… → Install from VSIX…**。
